@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Strings in the Air · inside the instrument</title>
+	<style>
+		:root { color-scheme: dark; --ink: #e8e6df; --dim: #9a978e; --line: #2a2c31; }
+		* { box-sizing: border-box; }
+		body { margin: 0; background: #0c0c0f; color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+		main { max-width: 980px; margin: 0 auto; padding: 56px 24px 72px; }
+		h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; font-weight: 650; }
+		p { margin: 0 0 14px; }
+		.lede { color: var(--dim); font-size: 18px; max-width: 46em; }
+		.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 36px; }
+		.actions a { display: inline-block; padding: 11px 20px; border-radius: 999px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600; }
+		.actions a.primary { background: var(--ink); color: #0c0c0f; }
+		.actions a:hover { opacity: .85; }
+		figure { margin: 0 0 28px; }
+		figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 6px; }
+		figcaption { color: var(--dim); font-size: 14px; margin-top: 8px; }
+		.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 8px; }
+		h2 { font-size: 17px; margin: 0 0 6px; }
+		.grid p, li { color: var(--dim); }
+		ul { margin: 0; padding-left: 18px; }
+		code { font-size: 14px; color: var(--ink); }
+		a { color: var(--ink); }
+		footer { margin-top: 40px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+	</style>
+</head>
+<body>
+<main>
+	<h1>Strings in the Air · inside the instrument</h1>
+	<p class="lede">Plucked strings stretched through a room, seen from inside. The scene is projected through a fisheye lens onto the walls, floor and ceiling of the ARC F9 digital twin, where each pluck sounds, vibrates and sends out a ring like a sound wave.</p>
+
+	<div class="actions">
+		<a class="primary" href="demo/">Play the demo</a>
+		<a href="https://languel.github.io/threeditor/#file=https://languel.github.io/parietart/demo/app.json">Open in Threeditor</a>
+		<a href="https://languel.github.io/threejslessons/airstrings.html">Strings in the Air, with hand tracking</a>
+	</div>
+
+	<figure>
+		<img src="docs/images/strings-twin.png" alt="Coloured strings projected onto the walls and floor of the twin room, with sound-wave rings spreading across the floor">
+		<figcaption>Play mode: the projector’s image mapped onto the room twin. Drag to orbit, scroll to zoom.</figcaption>
+	</figure>
+
+	<div class="grid">
+		<section>
+			<h2>Play</h2>
+			<ul>
+				<li>Click <strong>Enter the instrument</strong> to start sound.</li>
+				<li>Keys <code>A S D F G H J K</code> (or <code>1</code>–<code>8</code>) pluck the strings from low to high. Shift plucks harder.</li>
+				<li>When nobody plays, a ghost player improvises.</li>
+			</ul>
+		</section>
+		<section>
+			<h2>Edit</h2>
+			<p><strong>Open in Threeditor</strong> loads the scene with the ARC F9 add-on. Allow the project’s add-ons, press <code>N</code> and open the <strong>ARC F9</strong> tab for the Studio view, lens, pins and projector output.</p>
+		</section>
+		<section>
+			<h2>Build on it</h2>
+			<p>Install the add-on in any Threeditor project from <code>https://languel.github.io/parietart/addons/arcf9.js</code>. Source and notes are on <a href="https://github.com/languel/parietart">GitHub</a>.</p>
+		</section>
+	</div>
+
+	<figure style="margin-top:32px">
+		<img src="docs/images/strings-editor.png" alt="Threeditor with the ARC F9 Studio view of the strings in the twin and the ARC F9 sidebar panels">
+		<figcaption>The same scene in Threeditor’s ARC F9 Studio view. The thumbnail is the warped feed the projector receives.</figcaption>
+	</figure>
+
+	<footer>parietart: ARC F9 Studio as a Threeditor add-on. Sound by Karplus–Strong synthesis in Web Audio.</footer>
+</main>
+</body>
+</html>

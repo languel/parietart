@@ -408,7 +408,7 @@ function defaultState(geom = TWIN) {
     scene: { wallStage: false },
     unstill: { cast: 3, tempo: 1, trail: 5, seed: 1 },
     walls: { mode: 0, shift: 0, face: 0, boxes: [0, 1, 2, 3].map((i) => fullBox(i, geom)), urls: ["", "", "", ""], names: ["", "", "", ""] },
-    play: { output: "projector" }
+    play: { output: "projector", view: "orbit" }
   };
 }
 function normalizeState(saved, geom = TWIN) {
@@ -2822,10 +2822,19 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     field({
       path: P + "play.output",
       label: "Play output",
-      options: { projector: "Projector feed", scene: "Scene camera" },
+      options: { projector: "Projector feed", twin: "Twin room", scene: "Scene camera" },
       default: "projector",
       keyable: false,
-      title: "What Play mode and published pages show. Projector feed sends the warped frame, as an installation needs."
+      title: "What Play mode and published pages show. Projector feed sends the warped frame, as an installation needs. Twin room shows the projection in the digital twin, for viewers without a projector."
+    });
+    field({
+      path: P + "play.view",
+      label: "Twin view",
+      options: Object.fromEntries(VIEWS),
+      default: "orbit",
+      keyable: false,
+      visible: () => read().play.output === "twin",
+      title: "The first view of the twin in Play mode. Viewers can drag to look around."
     });
     onUpdate((state) => {
       const g = studio?.geom ?? geom;
@@ -3318,18 +3327,23 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
 function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls2, EXRExporter: EXRExporter2, assets }) {
   const { engine, THREE, scene, renderer } = ctx;
   const initial = normalizeState(scene?.userData?.arcf9);
-  if (!scene?.userData?.arcf9 || initial.play.output !== "projector") return;
+  if (!scene?.userData?.arcf9 || !["projector", "twin"].includes(initial.play.output)) return;
+  const twin = initial.play.output === "twin";
   const host = renderer?.domElement?.parentElement;
   if (!host || typeof document === "undefined") return;
   const studio = new Studio({ THREE, GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls2, EXRExporter: EXRExporter2, assets, notify: (message) => console.warn("ARC F9:", message) });
   const canvas = studio.canvas;
   canvas.className = "arcf9-output";
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;background:#000;pointer-events:none;z-index:1";
+  canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;background:#000;z-index:1;pointer-events:${twin ? "auto" : "none"};touch-action:none`;
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   host.append(canvas);
   let ready = false, last = "", mediaKey = "";
   const wallKeys = ["", "", "", ""];
+  let controls = null, viewSet = false;
   studio.ready.then(() => {
+    if (twin) {
+      controls = new OrbitControls2(studio.camera, canvas);
+    }
     ready = true;
   }).catch((error) => {
     console.error("ARC F9:", error);
@@ -3360,7 +3374,14 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
     studio.content = scene;
     const dpr = Math.min(2, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h2 = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    studio.present(w, h2);
+    if (twin) {
+      if (!viewSet) {
+        viewSet = true;
+        studio.setView(["orbit", "inside", "back", "under"].includes(initial.play.view) ? initial.play.view : "orbit", controls);
+      }
+      controls.update();
+      studio.frame({ view: { width: w, height: h2 } });
+    } else studio.present(w, h2);
   };
   const original = engine.render;
   engine.render = function(drawScene) {
@@ -3379,6 +3400,7 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
     },
     dispose() {
       engine.render = original;
+      controls?.dispose();
       canvas.remove();
       studio.dispose();
     }
@@ -3390,7 +3412,8 @@ var HOSTED = "https://languel.github.io/parietart/addons/";
 var VERSION = "0.1.0";
 function assetsBase(addon, options = {}) {
   if (options.assets) return new URL(options.assets.replace(/\/?$/, "/"), typeof document !== "undefined" ? document.baseURI : HOSTED).href;
-  const from = addon?.url && !/^(blob|data):/.test(addon.url) ? addon.url : HOSTED + "arcf9.js";
+  const fetched = (url) => typeof url === "string" && /^https?:/.test(url);
+  const from = fetched(import.meta.url) ? import.meta.url : fetched(addon?.url) ? addon.url : HOSTED + "arcf9.js";
   return new URL("arcf9/assets/", from).href;
 }
 var libs = { GLTFLoader, OrbitControls, EXRExporter };

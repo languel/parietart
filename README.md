@@ -6,6 +6,17 @@
 | --- | --- |
 | ![A red box from the editor scene, mapped onto the front wall of the twin](docs/images/studio-view.png) | ![Calibration handles over the warped grid](docs/images/calibrate.png) |
 
+## Demo
+
+[**Strings in the Air · inside the instrument**](https://languel.github.io/parietart/) puts plucked strings through the ARC F9 room and projects them from inside. [Play it](https://languel.github.io/parietart/demo/) or [open it in Threeditor](https://languel.github.io/threeditor/#file=https://languel.github.io/parietart/demo/app.json).
+
+- Keys A–K (or 1–8) pluck the strings from low to high. A ghost player improvises when nobody plays.
+- [demo/](demo/) is a Threeditor project folder: `app.json` with the ARC F9 add-on and [demo/addons/strings.js](demo/addons/strings.js), which adds Karplus–Strong sound, vibration and sound-wave rings in Play mode.
+- `npm run demo` regenerates `app.json` from [tools/make-demo.mjs](tools/make-demo.mjs).
+- **Play output → Twin room** shows the projection mapped onto the twin, for viewers without a projector. The demo uses it.
+
+![Strings projected onto the twin room](docs/images/strings-twin.png)
+
 ## Install
 
 1. Open threeditor and choose **File → Add-on Manager… → + → From URL…**.
@@ -21,7 +32,7 @@ The add-on loads the twin model and textures from `arcf9/assets/` next to the mo
 - **Lens**, **Grid**, **Twin display** and **Wall placement** carry the Studio's controls. Every slider is an ordinary threeditor property row, so it can be keyed on the timeline.
 - **Pins → Calibrate** (or **K**) shows the warped grid with handles. Drag a handle, or use N to step through candidates, the arrow keys to nudge and P to pin. One drag is one undo step. **Fit lens** and **Compare lenses** solve the optics from your pins.
 - **Output window** and **Fullscreen** send the warped projector feed to a second display. Double-click for browser fullscreen. Pins can also be dragged there.
-- **Play output → Projector feed** makes Play mode and published pages show the warped feed. Choose **Scene camera** to play the scene normally.
+- **Play output → Projector feed** makes Play mode and published pages show the warped feed. Choose **Twin room** to show the projection in the twin, or **Scene camera** to play the scene normally.
 - **Output** saves and loads ARC F9 Studio JSON (`arc-f9-2` profiles, calibrations and lens files), the XYZ EXR map for the TouchDesigner shader, and Projector PNG.
 
 Commands appear in the command palette (F3): ARC F9: Studio View, Output Window, Fullscreen Output and Calibrate. Agents can read and change the settings through the add-on's `state`, `set` and `profile` tools.

@@ -1,0 +1,1488 @@
+{
+	"metadata": {},
+	"project": {
+		"title": "Strings in the Air · inside the instrument",
+		"renderer": "WebGLRenderer",
+		"shadows": false,
+		"toneMapping": 0,
+		"toneMappingExposure": 1,
+		"cameraController": "orbit",
+		"presentation": {
+			"mode": "experience",
+			"startLabel": "Enter the instrument"
+		}
+	},
+	"addons": [
+		{
+			"id": "parietart.arcf9",
+			"name": "ARC F9",
+			"url": "../addons/arcf9.js",
+			"enabled": true,
+			"options": {}
+		},
+		{
+			"id": "parietart.strings",
+			"name": "Strings in the Air",
+			"url": "addons/strings.js",
+			"enabled": true,
+			"options": {}
+		}
+	],
+	"camera": {
+		"metadata": {
+			"version": 4.7,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"object": {
+			"uuid": "00000000-0000-4000-8000-00000000001b",
+			"type": "PerspectiveCamera",
+			"name": "Camera",
+			"castShadow": false,
+			"receiveShadow": false,
+			"visible": true,
+			"frustumCulled": true,
+			"renderOrder": 0,
+			"static": false,
+			"matrixAutoUpdate": true,
+			"layers": 1,
+			"matrix": [
+				0.7204627908650956,
+				2.7755575615628914e-17,
+				-0.6934935954851188,
+				0,
+				-0.23614490214778014,
+				0.9402391201414775,
+				-0.24532831500908264,
+				0,
+				0.6520498080426779,
+				0.3405148997556206,
+				0.6774073005776707,
+				0,
+				9,
+				6,
+				6,
+				1
+			],
+			"up": [
+				0,
+				1,
+				0
+			],
+			"fov": 50,
+			"zoom": 1,
+			"near": 0.01,
+			"far": 1000,
+			"focus": 10,
+			"aspect": 1,
+			"filmGauge": 35,
+			"filmOffset": 0
+		}
+	},
+	"controls": {
+		"center": [
+			0,
+			1.3,
+			-3.35
+		]
+	},
+	"viewportTarget": [
+		0,
+		1.3,
+		-3.35
+	],
+	"scene": {
+		"metadata": {
+			"version": 4.7,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"geometries": [
+			{
+				"uuid": "00000000-0000-4000-8000-000000000004",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						-0.305,
+						0.04,
+						-1.017
+					],
+					"v2": [
+						-1.479,
+						2.59,
+						-1.694
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000007",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						-1.181,
+						0.04,
+						-0.058
+					],
+					"v2": [
+						-2.014,
+						2.59,
+						-4.781
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-00000000000a",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						-1.544,
+						0.04,
+						-3.56
+					],
+					"v2": [
+						-1.012,
+						2.59,
+						-4.32
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-00000000000d",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						-2.113,
+						0.04,
+						-3.83
+					],
+					"v2": [
+						0.777,
+						2.59,
+						-4.769
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000010",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						-0.777,
+						2.59,
+						-4.769
+					],
+					"v2": [
+						2.113,
+						0.04,
+						-3.83
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000013",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						1.012,
+						2.59,
+						-4.32
+					],
+					"v2": [
+						1.544,
+						0.04,
+						-3.56
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000016",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						2.014,
+						2.59,
+						-4.781
+					],
+					"v2": [
+						1.181,
+						0.04,
+						-0.058
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000019",
+				"type": "TubeGeometry",
+				"name": "",
+				"path": {
+					"metadata": {
+						"version": 4.7,
+						"type": "Curve",
+						"generator": "Curve.toJSON"
+					},
+					"arcLengthDivisions": 200,
+					"type": "LineCurve3",
+					"v1": [
+						1.479,
+						2.59,
+						-1.694
+					],
+					"v2": [
+						0.305,
+						0.04,
+						-1.017
+					]
+				},
+				"tubularSegments": 1,
+				"radius": 0.02,
+				"radialSegments": 8,
+				"closed": false
+			}
+		],
+		"materials": [
+			{
+				"uuid": "00000000-0000-4000-8000-000000000005",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 16316555,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000008",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 9173195,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-00000000000b",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 9161720,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-00000000000e",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 13339640,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000011",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 16288651,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000014",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 16316555,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-000000000017",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 9173195,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			},
+			{
+				"uuid": "00000000-0000-4000-8000-00000000001a",
+				"type": "MeshBasicMaterial",
+				"blending": 1,
+				"side": 0,
+				"shadowSide": null,
+				"vertexColors": false,
+				"opacity": 1,
+				"transparent": false,
+				"blendSrc": 204,
+				"blendDst": 205,
+				"blendEquation": 100,
+				"blendSrcAlpha": null,
+				"blendDstAlpha": null,
+				"blendEquationAlpha": null,
+				"blendColor": 0,
+				"blendAlpha": 0,
+				"depthFunc": 3,
+				"depthTest": true,
+				"depthWrite": true,
+				"colorWrite": true,
+				"clipIntersection": false,
+				"clipShadows": false,
+				"stencilWriteMask": 255,
+				"stencilFunc": 519,
+				"stencilRef": 0,
+				"stencilFuncMask": 255,
+				"stencilFail": 7680,
+				"stencilZFail": 7680,
+				"stencilZPass": 7680,
+				"stencilWrite": false,
+				"polygonOffset": false,
+				"polygonOffsetFactor": 0,
+				"polygonOffsetUnits": 0,
+				"dithering": false,
+				"alphaTest": 0,
+				"alphaHash": false,
+				"alphaToCoverage": false,
+				"premultipliedAlpha": false,
+				"forceSinglePass": false,
+				"allowOverride": true,
+				"visible": true,
+				"toneMapped": true,
+				"name": "",
+				"color": 9161720,
+				"envMapRotation": [
+					0,
+					0,
+					0,
+					"XYZ"
+				],
+				"reflectivity": 1,
+				"refractionRatio": 0.98,
+				"wireframe": false,
+				"wireframeLinewidth": 1,
+				"wireframeLinecap": "round",
+				"wireframeLinejoin": "round",
+				"fog": true
+			}
+		],
+		"object": {
+			"uuid": "00000000-0000-4000-8000-000000000001",
+			"type": "Scene",
+			"name": "Strings in the Air",
+			"castShadow": false,
+			"receiveShadow": false,
+			"visible": true,
+			"frustumCulled": true,
+			"renderOrder": 0,
+			"static": false,
+			"matrixAutoUpdate": true,
+			"userData": {
+				"arcf9": {
+					"format": "parietart-arcf9-1",
+					"correction": {
+						"bx": -0.0021,
+						"bh": 2.445,
+						"bd": 0.6827,
+						"fov": 212,
+						"diameter": 110,
+						"pitch": 13,
+						"yaw": 0,
+						"roll": 0,
+						"x": -0.0021,
+						"height": 2.445,
+						"depth": 1.1647,
+						"cx": 0,
+						"cy": 0,
+						"law": 0,
+						"b1": 0,
+						"b2": 0,
+						"b3": 0
+					},
+					"mount": {
+						"bx": -0.0021,
+						"bh": 2.445,
+						"bd": 0.6827,
+						"fov": 212,
+						"diameter": 110,
+						"pitch": 13,
+						"yaw": 0,
+						"roll": 0,
+						"x": -0.0021,
+						"height": 2.445,
+						"depth": 1.1647,
+						"cx": 0,
+						"cy": 0,
+						"law": 0,
+						"b1": 0,
+						"b2": 0,
+						"b3": 0
+					},
+					"linked": true,
+					"rearSpill": true,
+					"audience": {
+						"lateral": 0,
+						"level": 1.55,
+						"forward": 3.15
+					},
+					"grid": {
+						"mode": 0,
+						"ink": 0,
+						"spacing": 50,
+						"nx": 16,
+						"ny": 5,
+						"nz": 13,
+						"weight": 15,
+						"dotSize": 60,
+						"ox": 0,
+						"oy": 0,
+						"oz": 0,
+						"levelGrid": 100,
+						"lines": true,
+						"dots": true,
+						"edges": true,
+						"tint": true
+					},
+					"calibration": {
+						"anchors": [],
+						"reach": 16,
+						"warp": true,
+						"density": 0,
+						"selected": null
+					},
+					"layers": {
+						"projector": {
+							"twin": false,
+							"edges": false,
+							"grid": false,
+							"content": true
+						},
+						"monitor": {
+							"twin": false,
+							"edges": true,
+							"grid": false,
+							"content": true
+						}
+					},
+					"display": {
+						"finish": 0,
+						"send": 0,
+						"look": 1,
+						"bloom": 85,
+						"studioLight": true,
+						"ambient": 20,
+						"hardware": true,
+						"plain": false,
+						"led": false
+					},
+					"monitor": {
+						"preview": 1,
+						"samples": 1
+					},
+					"raster": 1920,
+					"source": "scene",
+					"media": {
+						"url": "",
+						"name": "",
+						"layout": 0,
+						"azimuth": 0,
+						"elevation": 0
+					},
+					"scene": {
+						"wallStage": false
+					},
+					"unstill": {
+						"cast": 3,
+						"tempo": 1,
+						"trail": 5,
+						"seed": 1
+					},
+					"walls": {
+						"mode": 0,
+						"shift": 0,
+						"face": 0,
+						"boxes": [
+							[
+								0,
+								0,
+								8.129464626312256,
+								2.6297844648361206
+							],
+							[
+								0,
+								0,
+								6.713135004043579,
+								2.6297844648361206
+							],
+							[
+								0,
+								0,
+								8.129464626312256,
+								2.6297844648361206
+							],
+							[
+								0,
+								0,
+								6.713135004043579,
+								2.6297844648361206
+							]
+						],
+						"urls": [
+							"",
+							"",
+							"",
+							""
+						],
+						"names": [
+							"",
+							"",
+							"",
+							""
+						]
+					},
+					"play": {
+						"output": "twin",
+						"view": "orbit"
+					}
+				}
+			},
+			"layers": 1,
+			"matrix": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1
+			],
+			"up": [
+				0,
+				1,
+				0
+			],
+			"background": 0,
+			"children": [
+				{
+					"uuid": "00000000-0000-4000-8000-000000000002",
+					"type": "Group",
+					"name": "Strings",
+					"castShadow": false,
+					"receiveShadow": false,
+					"visible": true,
+					"frustumCulled": true,
+					"renderOrder": 0,
+					"static": false,
+					"matrixAutoUpdate": true,
+					"layers": 1,
+					"matrix": [
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1
+					],
+					"up": [
+						0,
+						1,
+						0
+					],
+					"children": [
+						{
+							"uuid": "00000000-0000-4000-8000-000000000003",
+							"type": "Mesh",
+							"name": "String 1 · D3",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										-0.305,
+										0.04,
+										-1.017
+									],
+									"b": [
+										-1.479,
+										2.59,
+										-1.694
+									],
+									"midi": 50
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000004",
+							"material": "00000000-0000-4000-8000-000000000005"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-000000000006",
+							"type": "Mesh",
+							"name": "String 2 · F3",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										-1.181,
+										0.04,
+										-0.058
+									],
+									"b": [
+										-2.014,
+										2.59,
+										-4.781
+									],
+									"midi": 53
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000007",
+							"material": "00000000-0000-4000-8000-000000000008"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-000000000009",
+							"type": "Mesh",
+							"name": "String 3 · G3",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										-1.544,
+										0.04,
+										-3.56
+									],
+									"b": [
+										-1.012,
+										2.59,
+										-4.32
+									],
+									"midi": 55
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-00000000000a",
+							"material": "00000000-0000-4000-8000-00000000000b"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-00000000000c",
+							"type": "Mesh",
+							"name": "String 4 · A3",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										-2.113,
+										0.04,
+										-3.83
+									],
+									"b": [
+										0.777,
+										2.59,
+										-4.769
+									],
+									"midi": 57
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-00000000000d",
+							"material": "00000000-0000-4000-8000-00000000000e"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-00000000000f",
+							"type": "Mesh",
+							"name": "String 5 · C4",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										-0.777,
+										2.59,
+										-4.769
+									],
+									"b": [
+										2.113,
+										0.04,
+										-3.83
+									],
+									"midi": 60
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000010",
+							"material": "00000000-0000-4000-8000-000000000011"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-000000000012",
+							"type": "Mesh",
+							"name": "String 6 · D4",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										1.012,
+										2.59,
+										-4.32
+									],
+									"b": [
+										1.544,
+										0.04,
+										-3.56
+									],
+									"midi": 62
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000013",
+							"material": "00000000-0000-4000-8000-000000000014"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-000000000015",
+							"type": "Mesh",
+							"name": "String 7 · F4",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										2.014,
+										2.59,
+										-4.781
+									],
+									"b": [
+										1.181,
+										0.04,
+										-0.058
+									],
+									"midi": 65
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000016",
+							"material": "00000000-0000-4000-8000-000000000017"
+						},
+						{
+							"uuid": "00000000-0000-4000-8000-000000000018",
+							"type": "Mesh",
+							"name": "String 8 · G4",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"string": {
+									"a": [
+										1.479,
+										2.59,
+										-1.694
+									],
+									"b": [
+										0.305,
+										0.04,
+										-1.017
+									],
+									"midi": 67
+								}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"geometry": "00000000-0000-4000-8000-000000000019",
+							"material": "00000000-0000-4000-8000-00000000001a"
+						}
+					]
+				}
+			],
+			"backgroundBlurriness": 0,
+			"backgroundIntensity": 1,
+			"backgroundRotation": [
+				0,
+				0,
+				0,
+				"XYZ"
+			],
+			"environmentIntensity": 1,
+			"environmentRotation": [
+				0,
+				0,
+				0,
+				"XYZ"
+			]
+		}
+	},
+	"scripts": {},
+	"environmentType": "Default"
+}

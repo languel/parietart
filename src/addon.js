@@ -21,7 +21,10 @@ export const VERSION = '0.1.0';
 export function assetsBase( addon, options = {} ) {
 
 	if ( options.assets ) return new URL( options.assets.replace( /\/?$/, '/' ), typeof document !== 'undefined' ? document.baseURI : HOSTED ).href;
-	const from = addon?.url && ! /^(blob|data):/.test( addon.url ) ? addon.url : HOSTED + 'arcf9.js';
+	// Loaded by URL, the module knows where it is. Loaded from project source
+	// (a blob), fall back to an absolute addon.url, then to the hosted copy.
+	const fetched = url => typeof url === 'string' && /^https?:/.test( url );
+	const from = fetched( import.meta.url ) ? import.meta.url : fetched( addon?.url ) ? addon.url : HOSTED + 'arcf9.js';
 	return new URL( 'arcf9/assets/', from ).href;
 
 }

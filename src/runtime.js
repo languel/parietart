@@ -9,20 +9,32 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 
 	const { engine, THREE, scene, renderer } = ctx;
 	const initial = normalizeState( scene?.userData?.arcf9 );
-	if ( ! scene?.userData?.arcf9 || initial.play.output !== 'projector' ) return;
+	if ( ! scene?.userData?.arcf9 || ! [ 'projector', 'twin' ].includes( initial.play.output ) ) return;
+	const twin = initial.play.output === 'twin';
 	const host = renderer?.domElement?.parentElement;
 	if ( ! host || typeof document === 'undefined' ) return;
 
 	const studio = new Studio( { THREE, GLTFLoader, OrbitControls, EXRExporter, assets, notify: message => console.warn( 'ARC F9:', message ) } );
 	const canvas = studio.canvas;
 	canvas.className = 'arcf9-output';
-	canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000;pointer-events:none;z-index:1';
+	canvas.style.cssText = `position:absolute;inset:0;width:100%;height:100%;background:#000;z-index:1;pointer-events:${ twin ? 'auto' : 'none' };touch-action:none`;
 	if ( getComputedStyle( host ).position === 'static' ) host.style.position = 'relative';
 	host.append( canvas );
 
 	let ready = false, last = '', mediaKey = '';
 	const wallKeys = [ '', '', '', '' ];
-	studio.ready.then( () => { ready = true; } ).catch( error => { console.error( 'ARC F9:', error ); canvas.remove(); } );
+	// Twin room: the Studio's monitor, which viewers can orbit or look around in.
+	let controls = null, viewSet = false;
+	studio.ready.then( () => {
+
+		if ( twin ) {
+
+			controls = new OrbitControls( studio.camera, canvas );
+
+		}
+		ready = true;
+
+	} ).catch( error => { console.error( 'ARC F9:', error ); canvas.remove(); } );
 
 	// Keyed and driven values change userData while playing, so read it each frame.
 	const sync = () => {
@@ -59,7 +71,14 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 		studio.content = scene;
 		const dpr = Math.min( 2, devicePixelRatio || 1 );
 		const w = Math.max( 1, Math.round( canvas.clientWidth * dpr ) ), h = Math.max( 1, Math.round( canvas.clientHeight * dpr ) );
-		studio.present( w, h );
+		if ( twin ) {
+
+			// The first view waits for the room and audience from the first sync.
+			if ( ! viewSet ) { viewSet = true; studio.setView( [ 'orbit', 'inside', 'back', 'under' ].includes( initial.play.view ) ? initial.play.view : 'orbit', controls ); }
+			controls.update();
+			studio.frame( { view: { width: w, height: h } } );
+
+		} else studio.present( w, h );
 
 	};
 
@@ -80,6 +99,7 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 		dispose() {
 
 			engine.render = original;
+			controls?.dispose();
 			canvas.remove();
 			studio.dispose();
 

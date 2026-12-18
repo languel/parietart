@@ -763,8 +763,10 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			{ id: 'plain', label: 'Inspect', title: 'Hide projected light in the operator view only.', run: () => change( s => { s.display.plain = ! s.display.plain; }, 'Inspect twin' ) }
 		], { toggles: true } );
 		fill( element, info, open, play, layers, flags );
-		field( { path: P + 'play.output', label: 'Play output', options: { projector: 'Projector feed', scene: 'Scene camera' }, default: 'projector', keyable: false,
-			title: 'What Play mode and published pages show. Projector feed sends the warped frame, as an installation needs.' } );
+		field( { path: P + 'play.output', label: 'Play output', options: { projector: 'Projector feed', twin: 'Twin room', scene: 'Scene camera' }, default: 'projector', keyable: false,
+			title: 'What Play mode and published pages show. Projector feed sends the warped frame, as an installation needs. Twin room shows the projection in the digital twin, for viewers without a projector.' } );
+		field( { path: P + 'play.view', label: 'Twin view', options: Object.fromEntries( VIEWS ), default: 'orbit', keyable: false,
+			visible: () => read().play.output === 'twin', title: 'The first view of the twin in Play mode. Viewers can drag to look around.' } );
 		onUpdate( state => {
 
 			const g = studio?.geom ?? geom;

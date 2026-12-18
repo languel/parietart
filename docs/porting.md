@@ -33,7 +33,7 @@ Profiles (`arc-f9-2` and legacy `arc-f9-1`), calibrations (`arc-f9-calibration-1
 
 - The Studio renders with its own WebGL 2 renderer, whichever backend the editor uses. Content that only threeditor's WebGPU renderer draws, such as node materials and threeditor splats, does not appear in the projected feed.
 - The scene is rendered from the audience eye into a cube map each frame. Heavy scenes cost six renders per frame. The warped feed is rendered once and copied to every output.
-- Play output replaces the player's frame with the warped feed. Use **Play output → Scene camera** to play the scene normally.
+- Play output replaces the player's frame with the warped feed, or with the twin room. Use **Play output → Scene camera** to play the scene normally.
 
 ## Behaviour that changed
 

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "demo": "node tools/make-demo.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

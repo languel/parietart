@@ -44,7 +44,7 @@ export function defaultState( geom = TWIN ) {
 		scene: { wallStage: false },
 		unstill: { cast: 3, tempo: 1, trail: 5, seed: 1 },
 		walls: { mode: 0, shift: 0, face: 0, boxes: [ 0, 1, 2, 3 ].map( i => fullBox( i, geom ) ), urls: [ '', '', '', '' ], names: [ '', '', '', '' ] },
-		play: { output: 'projector' }
+		play: { output: 'projector', view: 'orbit' }
 	};
 
 }

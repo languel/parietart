@@ -32,8 +32,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Committed bundle matches src
-        run: git diff --exit-code -- addons/arcf9.js
+      - run: npm run demo
+      - name: Committed bundle and demo match their sources
+        run: git diff --exit-code -- addons/arcf9.js demo/app.json
       - run: npm test
         env:
           THREEDITOR: ${{ github.workspace }}/threeditor
@@ -50,7 +51,7 @@ jobs:
       - name: Assemble static site
         run: |
           mkdir _site
-          cp -r addons docs licenses README.md _site/
+          cp -r index.html addons demo docs licenses README.md _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
