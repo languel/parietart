@@ -8,7 +8,7 @@ ARC F9 Studio is a standalone page with its own scene, interface and file handli
 
 | ARC F9 Studio | parietart |
 | --- | --- |
-| Monitor camera row: Orbit, Audience, Rear, Ceiling | Studio view top bar |
+| Monitor camera row: Orbit, Audience, Rear, Ceiling, Fly | Studio view top bar. Backtick flies when the pointer or focus is in the Studio view |
 | Projector and Monitor rows: Twin, Edges, Grid, Content | Studio view bars and the Studio panel. Keys T, E, G, C, with Shift for the monitor |
 | Thumbnail, pixel density, Inspect | Studio view thumbnail, legend and probe. Studio panel → Inspect |
 | Output window, fullscreen playback | Studio panel → Output window, Fullscreen. Commands in F3 |
@@ -26,7 +26,6 @@ Profiles (`arc-f9-2` and legacy `arc-f9-1`), calibrations (`arc-f9-calibration-1
 ## Replaced by threeditor
 
 - **Demo library, GLB and Gaussian PLY drop.** Import models with threeditor and choose **Content → Threeditor scene**. The demos (Perseverance, Zavelstein, Nile, Meridian) and their exhibit backgrounds are not bundled.
-- **Fly camera.** Use threeditor's own cameras to compose the scene. Audience stays in the Studio view.
 - **Scene file handling, autosave and undo.** These come from the editor.
 
 ## Limits

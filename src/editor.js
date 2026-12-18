@@ -5,6 +5,7 @@
 import { Studio } from './studio.js';
 import { CSS, h, segmented, download, readJSONFile } from './dom.js';
 import { PinSurface } from './pinsurface.js';
+import { installFly } from './fly.js';
 import {
 	ASPECT, LAWS, PRESETS, RANGES, AUDIENCE_RANGES, CARRY, TWIN, defaultLens, presetIndex, setLensValue,
 	checkFit, fitLens, fitKeepsPins, compareLenses, same, dist, clamp
@@ -158,6 +159,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 		syncStudio();
 		studio.content = scene();
 		studio.advance( dt );
+		if ( session.layer?.fly?.step( dt ) ) session.dirty = true;
 		if ( session.dirty || studio.animating || session.layer?.controlsMoving ) draw();
 		session.frame = requestAnimationFrame( tick );
 
@@ -385,7 +387,9 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			this.view = h( 'div', { className: 'arcf9-view' } );
 			this.status = h( 'p', { className: 'arcf9-note', textContent: 'Loading the white twin…' } );
 			this.hint = h( 'p', { className: 'arcf9-hint' } );
-			this.views = segmented( VIEWS.map( ( [ id, label ] ) => ( { id, label, title: VIEW_TIPS[ id ], run: () => this.setView( id ) } ) ) );
+			this.views = segmented( [ ...VIEWS.map( ( [ id, label ] ) => ( { id, label, title: VIEW_TIPS[ id ], run: () => this.setView( id ) } ) ),
+				{ id: 'fly', label: 'Fly', title: VIEW_TIPS.fly, run: () => this.fly?.active ? this.fly.cancel() : this.fly?.enter() } ] );
+			this.flyStatus = h( 'p', { className: 'arcf9-note arcf9-fly', hidden: true, role: 'status' } );
 			this.projector = layerBar( 'Projector', 'projector' );
 			this.monitor = layerBar( 'Monitor', 'monitor' );
 			this.pause = h( 'button', { className: 'Button', textContent: 'Pause', title: 'Pause or resume the content. Space.', onclick: togglePause } );
@@ -400,7 +404,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			this.root.append(
 				this.view, this.boardCanvas, this.pinMark,
 				h( 'div', { className: 'arcf9-bar' }, this.views, this.projector.dom, this.monitor.dom, this.pause, this.presentButton, close ),
-				h( 'div', { className: 'arcf9-foot' }, this.status, this.hint ),
+				h( 'div', { className: 'arcf9-foot' }, this.flyStatus, this.status, this.hint ),
 				this.thumbCanvas, this.legend
 			);
 			parent.append( this.root );
@@ -427,6 +431,23 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			controls.addEventListener( 'end', () => { this.controlsMoving = false; session.dirty = true; } );
 			controls.addEventListener( 'change', () => { session.dirty = true; if ( session.pinnedProbe ) this.measure(); } );
 			this.setView( session.view );
+			this.view.addEventListener( 'pointerenter', () => { this.hover = true; } );
+			this.view.addEventListener( 'pointerleave', () => { this.hover = false; } );
+			this.fly = installFly( {
+				THREE, camera: studio.camera, controls, viewport: this.view, status: this.flyStatus,
+				// Backtick flies the Studio camera when the pointer or the keyboard is in the Studio view.
+				owns: e => this.hover || this.root.contains( e.target ),
+				canStart: () => ! session.editing && ! this.controlsMoving && ! document.body.classList.contains( 'presenting' ),
+				onChange: flying => { session.dirty = true; this.views.press( { fly: flying } ); },
+				accept: () => {
+
+					session.view = 'custom';
+					controls.enablePan = controls.enableZoom = true; controls.rotateSpeed = 0.64;
+					this.update();
+					this.hint.textContent = 'Custom view · Drag to orbit · ` to fly · T / E / G / C projector · Shift for monitor';
+
+				}
+			} );
 			let down = null;
 			this.view.addEventListener( 'pointerdown', e => { down = [ e.x, e.y ]; } );
 			this.view.addEventListener( 'pointerup', e => {
@@ -467,9 +488,10 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 
 		setView( id ) {
 
+			this.fly?.cancel();
 			session.view = id;
 			if ( this.controls ) studio.setView( id, this.controls );
-			this.hint.textContent = id === 'inside' ? 'Drag to look around · T / E / G / C projector · Shift for monitor' : 'Drag to orbit · Scroll to zoom · T / E / G / C projector · Shift for monitor';
+			this.hint.textContent = ( id === 'inside' ? 'Drag to look around' : 'Drag to orbit · Scroll to zoom' ) + ' · ` to fly · T / E / G / C projector · Shift for monitor';
 			this.update();
 			session.dirty = true;
 
@@ -499,7 +521,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			const state = read();
 			this.projector.update( state.layers.projector );
 			this.monitor.update( state.display.plain ? { twin: true } : state.layers.monitor );
-			this.views.select( session.view );
+			this.views.select( session.view ); this.views.press( { fly: !! this.fly?.active } );
 			this.pause.textContent = studio?.paused ? 'Play' : 'Pause';
 			this.boardCanvas.hidden = ! session.editing;
 			this.legend.hidden = state.display.plain || state.monitor.preview !== 2;
@@ -518,6 +540,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 		dispose() {
 
 			this.resizer.disconnect();
+			this.fly?.dispose();
 			this.controls?.dispose();
 			studio?.canvas.remove();
 			this.root.remove();
@@ -530,7 +553,8 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 		orbit: 'Orbit the twin without moving the audience or projector.',
 		inside: 'Look around from the configured audience eye.',
 		back: 'Inspect coverage toward the rear corners from outside the front wall.',
-		under: 'Inspect the ceiling from below.'
+		under: 'Inspect the ceiling from below.',
+		fly: 'Fly through the twin (`). Mouse look, WASD move, Q down, E up, Shift faster, wheel speed. Enter or click keeps the view, Escape restores it.'
 	};
 
 	function layerBar( title, feed ) {
@@ -749,6 +773,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 		id, title, tab: 'ARC F9', open,
 		render( element, ui ) {
 
+			element.classList.add( 'arcf9-panel' );
 			const updates = [];
 			const field = ( spec, parent = element ) => ui.field( spec, () => scene(), parent );
 			const result = render( element, field, fn => updates.push( fn ) );

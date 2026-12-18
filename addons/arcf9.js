@@ -1865,6 +1865,20 @@ var CSS = `
 .arcf9-fullscreen { position: fixed; inset: 0; z-index: 1000; background: black; display: grid; place-items: center; outline: none; cursor: none; }
 .arcf9-fullscreen > canvas { width: min(100vw, 177.7777778vh); height: auto; }
 .viewport-item-panel .addon-segmented .Button { padding: 4px 4px; font-size: 11px; }
+/* Buttons size to their labels in the Studio bar, and wrap whole in the narrow sidebar. */
+.arcf9-bar div.addon-segmented > button.Button { flex: 0 0 auto; min-width: auto; white-space: nowrap; padding: 4px 10px; }
+.arcf9-panel div.addon-segmented { flex-wrap: wrap; gap: 3px; }
+.arcf9-panel div.addon-segmented > button.Button { flex: 1 1 auto; min-width: max-content; white-space: nowrap; margin: 0; border-radius: 4px; }
+.arcf9-panel .arcf9-layers div.addon-segmented { flex-wrap: nowrap; gap: 0; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button { flex: 1 1 0; min-width: 0; border-radius: 0; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button + button.Button { margin-left: -1px; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button:first-child { border-radius: 4px 0 0 4px; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button:last-child { border-radius: 0 4px 4px 0; }
+/* A quieter pressed state than the theme accent: ARC F9 mint, tinted. */
+.arcf9-layer div.addon-segmented > button.Button[aria-pressed="true"],
+.arcf9-panel div.addon-segmented > button.Button[aria-pressed="true"] { color: #9fe5c9; background: rgba(159, 229, 201, .16); border-color: rgba(159, 229, 201, .5); z-index: 1; }
+.arcf9-layer div.addon-segmented > button.Button[aria-pressed="true"]:hover,
+.arcf9-panel div.addon-segmented > button.Button[aria-pressed="true"]:hover { background: rgba(159, 229, 201, .26); }
 .viewport-item-panel .arcf9-layers { display: grid; gap: 0; padding: 0; background: none; }
 .viewport-item-panel .arcf9-layers .addon-segmented { margin: 2px 0 6px; }
 .viewport-item-panel input.Input, .viewport-item-panel select.Select { width: 100%; box-sizing: border-box; margin: 0 0 4px; }
@@ -2063,6 +2077,132 @@ var PinSurface = class {
   }
 };
 
+// src/fly.js
+function installFly({ THREE, camera, controls, viewport, owns, status, canStart, onChange, accept }) {
+  const angles = new THREE.Euler(0, 0, 0, "YXZ"), axis = new THREE.Vector3(), held = /* @__PURE__ */ new Set();
+  let start = null, speed = 4, locked = false;
+  const listeners = [];
+  const listen = (target, type, fn, options) => {
+    target.addEventListener(type, fn, options);
+    listeners.push(() => target.removeEventListener(type, fn, options));
+  };
+  function notice() {
+    status.textContent = "Fly \xB7 " + Number(speed.toFixed(2)) + " m/s" + (locked ? "" : " \xB7 pointer unlocked") + "  \xB7  WASD move, Q down, E up, Shift faster, wheel speed. Enter or click to keep, Esc to cancel.";
+  }
+  function enter() {
+    if (start || !canStart()) return;
+    start = { position: camera.position.clone(), rotation: camera.quaternion.clone(), target: controls.target.clone() };
+    angles.setFromQuaternion(camera.quaternion, "YXZ");
+    controls.enabled = false;
+    status.hidden = false;
+    notice();
+    onChange(true);
+    try {
+      viewport.requestPointerLock?.()?.catch?.(() => {
+        if (start) notice();
+      });
+    } catch {
+      notice();
+    }
+  }
+  function finish(keep) {
+    if (!start) return;
+    if (keep) {
+      controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(axis), 4);
+      accept();
+    } else {
+      camera.position.copy(start.position);
+      camera.quaternion.copy(start.rotation);
+      controls.target.copy(start.target);
+    }
+    start = null;
+    locked = false;
+    held.clear();
+    status.hidden = true;
+    if (document.pointerLockElement === viewport) document.exitPointerLock();
+    controls.enabled = true;
+    camera.updateMatrixWorld();
+    onChange(false);
+  }
+  listen(window, "keydown", (e) => {
+    if (!start) {
+      if (e.code !== "Backquote" || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.isComposing || e.target.closest?.("input,select,textarea,[contenteditable]") || !owns(e) || !canStart()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      enter();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.code === "Escape") finish(false);
+    else if (e.code === "Enter" || e.code === "NumpadEnter") finish(true);
+    else held.add(e.code);
+  }, true);
+  listen(window, "keyup", (e) => {
+    held.delete(e.code);
+    if (start) e.stopImmediatePropagation();
+  }, true);
+  listen(window, "blur", () => finish(false));
+  listen(document, "pointerlockchange", () => {
+    if (document.pointerLockElement === viewport) {
+      if (!start) {
+        document.exitPointerLock();
+        return;
+      }
+      locked = true;
+      notice();
+    } else if (locked) finish(false);
+  });
+  listen(document, "mousemove", (e) => {
+    if (!start) return;
+    if (Math.abs(e.movementX) > 200 || Math.abs(e.movementY) > 200) return;
+    angles.y -= e.movementX * 2e-3;
+    angles.x = THREE.MathUtils.clamp(angles.x - e.movementY * 2e-3, -Math.PI / 2 + 0.01, Math.PI / 2 - 0.01);
+    camera.quaternion.setFromEuler(angles);
+    onChange(true);
+  });
+  listen(document, "wheel", (e) => {
+    if (!start) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    speed = THREE.MathUtils.clamp(speed * Math.exp(-e.deltaY * 1e-3), 0.05, 100);
+    notice();
+  }, { capture: true, passive: false });
+  listen(document, "pointerdown", (e) => {
+    if (!start || e.button !== 0) return;
+    if (!locked && !viewport.contains(e.target)) {
+      finish(true);
+      return;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    finish(true);
+  }, true);
+  return {
+    get active() {
+      return !!start;
+    },
+    enter,
+    cancel: () => finish(false),
+    // Advance by dt seconds; true when the camera moved.
+    step(dt) {
+      if (!start) return false;
+      const forward = held.has("KeyW") - held.has("KeyS"), side = held.has("KeyD") - held.has("KeyA"), up2 = held.has("KeyE") - held.has("KeyQ");
+      if (!forward && !side && !up2) return false;
+      const distance2 = Math.min(dt, 0.05) * speed * (held.has("ShiftLeft") || held.has("ShiftRight") ? 3 : 1);
+      camera.translateZ(-distance2 * forward);
+      camera.translateX(distance2 * side);
+      camera.position.y += distance2 * up2;
+      return true;
+    },
+    dispose() {
+      finish(false);
+      for (const off of listeners.splice(0)) off();
+    }
+  };
+}
+
 // src/editor.js
 var CAL_STORE = "arc-f9.calibrations.v1";
 var LENS_STORE = "arc-f9.lenses.v1";
@@ -2198,6 +2338,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     syncStudio();
     studio.content = scene();
     studio.advance(dt);
+    if (session.layer?.fly?.step(dt)) session.dirty = true;
     if (session.dirty || studio.animating || session.layer?.controlsMoving) draw();
     session.frame = requestAnimationFrame(tick);
   }
@@ -2422,7 +2563,11 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       this.view = h("div", { className: "arcf9-view" });
       this.status = h("p", { className: "arcf9-note", textContent: "Loading the white twin\u2026" });
       this.hint = h("p", { className: "arcf9-hint" });
-      this.views = segmented(VIEWS.map(([id, label]) => ({ id, label, title: VIEW_TIPS[id], run: () => this.setView(id) })));
+      this.views = segmented([
+        ...VIEWS.map(([id, label]) => ({ id, label, title: VIEW_TIPS[id], run: () => this.setView(id) })),
+        { id: "fly", label: "Fly", title: VIEW_TIPS.fly, run: () => this.fly?.active ? this.fly.cancel() : this.fly?.enter() }
+      ]);
+      this.flyStatus = h("p", { className: "arcf9-note arcf9-fly", hidden: true, role: "status" });
       this.projector = layerBar("Projector", "projector");
       this.monitor = layerBar("Monitor", "monitor");
       this.pause = h("button", { className: "Button", textContent: "Pause", title: "Pause or resume the content. Space.", onclick: togglePause });
@@ -2444,7 +2589,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
         this.boardCanvas,
         this.pinMark,
         h("div", { className: "arcf9-bar" }, this.views, this.projector.dom, this.monitor.dom, this.pause, this.presentButton, close2),
-        h("div", { className: "arcf9-foot" }, this.status, this.hint),
+        h("div", { className: "arcf9-foot" }, this.flyStatus, this.status, this.hint),
         this.thumbCanvas,
         this.legend
       );
@@ -2491,6 +2636,33 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
         if (session.pinnedProbe) this.measure();
       });
       this.setView(session.view);
+      this.view.addEventListener("pointerenter", () => {
+        this.hover = true;
+      });
+      this.view.addEventListener("pointerleave", () => {
+        this.hover = false;
+      });
+      this.fly = installFly({
+        THREE,
+        camera: studio.camera,
+        controls,
+        viewport: this.view,
+        status: this.flyStatus,
+        // Backtick flies the Studio camera when the pointer or the keyboard is in the Studio view.
+        owns: (e) => this.hover || this.root.contains(e.target),
+        canStart: () => !session.editing && !this.controlsMoving && !document.body.classList.contains("presenting"),
+        onChange: (flying) => {
+          session.dirty = true;
+          this.views.press({ fly: flying });
+        },
+        accept: () => {
+          session.view = "custom";
+          controls.enablePan = controls.enableZoom = true;
+          controls.rotateSpeed = 0.64;
+          this.update();
+          this.hint.textContent = "Custom view \xB7 Drag to orbit \xB7 ` to fly \xB7 T / E / G / C projector \xB7 Shift for monitor";
+        }
+      });
       let down = null;
       this.view.addEventListener("pointerdown", (e) => {
         down = [e.x, e.y];
@@ -2534,9 +2706,10 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       if (session.editing) this.board.draw();
     }
     setView(id) {
+      this.fly?.cancel();
       session.view = id;
       if (this.controls) studio.setView(id, this.controls);
-      this.hint.textContent = id === "inside" ? "Drag to look around \xB7 T / E / G / C projector \xB7 Shift for monitor" : "Drag to orbit \xB7 Scroll to zoom \xB7 T / E / G / C projector \xB7 Shift for monitor";
+      this.hint.textContent = (id === "inside" ? "Drag to look around" : "Drag to orbit \xB7 Scroll to zoom") + " \xB7 ` to fly \xB7 T / E / G / C projector \xB7 Shift for monitor";
       this.update();
       session.dirty = true;
     }
@@ -2560,6 +2733,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       this.projector.update(state.layers.projector);
       this.monitor.update(state.display.plain ? { twin: true } : state.layers.monitor);
       this.views.select(session.view);
+      this.views.press({ fly: !!this.fly?.active });
       this.pause.textContent = studio?.paused ? "Play" : "Pause";
       this.boardCanvas.hidden = !session.editing;
       this.legend.hidden = state.display.plain || state.monitor.preview !== 2;
@@ -2572,6 +2746,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     }
     dispose() {
       this.resizer.disconnect();
+      this.fly?.dispose();
       this.controls?.dispose();
       studio?.canvas.remove();
       this.root.remove();
@@ -2581,7 +2756,8 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     orbit: "Orbit the twin without moving the audience or projector.",
     inside: "Look around from the configured audience eye.",
     back: "Inspect coverage toward the rear corners from outside the front wall.",
-    under: "Inspect the ceiling from below."
+    under: "Inspect the ceiling from below.",
+    fly: "Fly through the twin (`). Mouse look, WASD move, Q down, E up, Shift faster, wheel speed. Enter or click keeps the view, Escape restores it."
   };
   function layerBar(title, feed) {
     const bar = segmented(LAYERS.map((k2) => ({
@@ -2831,6 +3007,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     tab: "ARC F9",
     open,
     render(element, ui) {
+      element.classList.add("arcf9-panel");
       const updates = [];
       const field = (spec, parent = element) => ui.field(spec, () => scene(), parent);
       const result = render(element, field, (fn) => updates.push(fn));

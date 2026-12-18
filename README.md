@@ -33,7 +33,7 @@ The add-on loads the twin model and textures from `arcf9/assets/` next to the mo
 
 ## Use
 
-- **Studio view** opens the monitor over the viewport: Orbit, Audience, Rear and Ceiling views, the projector and monitor layer bars (Twin, Edges, Grid, Content), a feed thumbnail, and the pixel-density probe. It opens by itself when a project with ARC F9 settings loads. Escape closes it.
+- **Studio view** opens the monitor over the viewport: Orbit, Audience, Rear and Ceiling views, the projector and monitor layer bars (Twin, Edges, Grid, Content), a feed thumbnail, and the pixel-density probe. **Fly** (or backtick over the view) flies through the twin: mouse look, WASD, Q and E for down and up, Shift faster, the wheel for speed, Enter to keep the view and Escape to restore it. It opens by itself when a project with ARC F9 settings loads. Escape closes it.
 - **Present** in the Studio view plays the project full window, as visitors see it. Escape, or the corner button on a touch screen, returns to the Studio view.
 - **Scene & audience → Content** chooses Flow field, Unstill, Black, **Threeditor scene** or an image or movie. The editor scene is rendered from the audience eye into a cube map and mapped through the lens, or onto the front wall with **Wall stage**. Change the scene and the projection follows.
 - **Lens**, **Grid**, **Twin display** and **Wall placement** carry the Studio's controls. Every slider is an ordinary threeditor property row, so it can be keyed on the timeline.

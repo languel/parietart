@@ -89,6 +89,20 @@ export const CSS = `
 .arcf9-fullscreen { position: fixed; inset: 0; z-index: 1000; background: black; display: grid; place-items: center; outline: none; cursor: none; }
 .arcf9-fullscreen > canvas { width: min(100vw, 177.7777778vh); height: auto; }
 .viewport-item-panel .addon-segmented .Button { padding: 4px 4px; font-size: 11px; }
+/* Buttons size to their labels in the Studio bar, and wrap whole in the narrow sidebar. */
+.arcf9-bar div.addon-segmented > button.Button { flex: 0 0 auto; min-width: auto; white-space: nowrap; padding: 4px 10px; }
+.arcf9-panel div.addon-segmented { flex-wrap: wrap; gap: 3px; }
+.arcf9-panel div.addon-segmented > button.Button { flex: 1 1 auto; min-width: max-content; white-space: nowrap; margin: 0; border-radius: 4px; }
+.arcf9-panel .arcf9-layers div.addon-segmented { flex-wrap: nowrap; gap: 0; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button { flex: 1 1 0; min-width: 0; border-radius: 0; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button + button.Button { margin-left: -1px; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button:first-child { border-radius: 4px 0 0 4px; }
+.arcf9-panel .arcf9-layers div.addon-segmented > button.Button:last-child { border-radius: 0 4px 4px 0; }
+/* A quieter pressed state than the theme accent: ARC F9 mint, tinted. */
+.arcf9-layer div.addon-segmented > button.Button[aria-pressed="true"],
+.arcf9-panel div.addon-segmented > button.Button[aria-pressed="true"] { color: #9fe5c9; background: rgba(159, 229, 201, .16); border-color: rgba(159, 229, 201, .5); z-index: 1; }
+.arcf9-layer div.addon-segmented > button.Button[aria-pressed="true"]:hover,
+.arcf9-panel div.addon-segmented > button.Button[aria-pressed="true"]:hover { background: rgba(159, 229, 201, .26); }
 .viewport-item-panel .arcf9-layers { display: grid; gap: 0; padding: 0; background: none; }
 .viewport-item-panel .arcf9-layers .addon-segmented { margin: 2px 0 6px; }
 .viewport-item-panel input.Input, .viewport-item-panel select.Select { width: 100%; box-sizing: border-box; margin: 0 0 4px; }
