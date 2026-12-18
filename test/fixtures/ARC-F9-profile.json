@@ -1,0 +1,65 @@
+{
+  "format": "arc-f9-2",
+  "linked": true,
+  "rearSpill": true,
+  "status": "Twin estimate, unmeasured",
+  "units": "meters",
+  "axes": "rear floor midpoint, X right, Y up, -Z toward front",
+  "room": {
+    "width": 8.129464626312256,
+    "height": 2.6297844648361206,
+    "depth": 6.713135004043579,
+    "lensTip": [
+      -0.0021215919405226935,
+      2.4449999928474426,
+      -1.1646815538406372
+    ]
+  },
+  "raster": [
+    1920,
+    1080
+  ],
+  "correction": {
+    "bx": -0.0021,
+    "bh": 2.445,
+    "bd": 0.6827,
+    "fov": 212,
+    "diameter": 110,
+    "pitch": 13,
+    "yaw": 0,
+    "roll": 0,
+    "x": -0.0021,
+    "height": 2.445,
+    "depth": 1.1647,
+    "cx": 0,
+    "cy": 0,
+    "law": 0
+  },
+  "virtualMount": {
+    "bx": -0.0021,
+    "bh": 2.445,
+    "bd": 0.6827,
+    "fov": 212,
+    "diameter": 110,
+    "pitch": 13,
+    "yaw": 0,
+    "roll": 0,
+    "x": -0.0021,
+    "height": 2.445,
+    "depth": 1.1647,
+    "cx": 0,
+    "cy": 0,
+    "law": 0
+  },
+  "audience": {
+    "lateral": 0,
+    "level": 1.55,
+    "forward": 3.15
+  },
+  "lensLaws": [
+    "equidistant",
+    "equisolid",
+    "stereographic"
+  ],
+  "conventions": "Degrees, positive pitch down, yaw right, roll clockwise. Diameter in percent of height. Shift in percent of respective dimension, positive right and up. UV bottom left. EXR RGB = XYZ, A = valid. Rear hits follow rearSpill. LED preview is separate. Housing uses bx, bh, bd. Lens uses x, height, depth. Both use right, height, positive forward."
+}

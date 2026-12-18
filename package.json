@@ -1,0 +1,15 @@
+{
+  "name": "parietart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ARC F9 Studio as a threeditor add-on",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
