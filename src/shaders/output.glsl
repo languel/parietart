@@ -14,6 +14,7 @@ uniform int twinStyle;
 uniform bool sendEdges;
 uniform int edgeLook;
 uniform float glowPower;
+uniform float edgeOpacity; // 0 hides the Edges layers, 1 draws them fully
 vec2 inkGlow(sampler2D ink,vec2 uv){
  float core=texture(ink,uv).a;
  float nearGlow=textureLod(ink,uv,3.2).a;
@@ -34,7 +35,7 @@ float seamDistance(vec3 p){
  vec3 d=max(vec3(0.),vec3(room.x-abs(p.x),min(p.y,room.y-p.y),min(-p.z,p.z+room.z)));
  return max(min(d.x,d.y),min(max(d.x,d.y),d.z));
 }
-vec3 highlight(vec3 color,vec3 p){
+vec3 edgeStyle(vec3 color,vec3 p){
  float d=seamDistance(p);
  float aa=clamp(fwidth(d)*.5,.001,.075);
  float width=max(.014,aa*1.4);
@@ -58,6 +59,10 @@ vec3 highlight(vec3 color,vec3 p){
  float halo=ink.y+.48*exp(-d*33.)+.085*exp(-d*8.);
  return mix(color+hue*glowPower*halo,hot,clamp(core*1.12,0.,1.));
 
+}
+vec3 highlight(vec3 color,vec3 p){
+ if(edgeOpacity<=0.)return color;
+ return mix(color,edgeStyle(color,p),edgeOpacity);
 }
 // Match the six GLB faces and the original unfolded room atlas.
 // x, y and z increase to the right, up and forward respectively.

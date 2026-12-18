@@ -902,6 +902,7 @@
 						"finish": 0,
 						"send": 0,
 						"look": 0,
+						"edges": 100,
 						"bloom": 85,
 						"studioLight": true,
 						"ambient": 20,

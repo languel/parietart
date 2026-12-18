@@ -36,7 +36,7 @@ export function defaultState( geom = TWIN ) {
 			projector: { twin: false, edges: false, grid: false, content: true },
 			monitor: { twin: false, edges: false, grid: true, content: true }
 		},
-		display: { finish: 0, send: 0, look: 1, bloom: 85, studioLight: true, ambient: 20, hardware: true, plain: false, led: false },
+		display: { finish: 0, send: 0, look: 1, edges: 100, bloom: 85, studioLight: true, ambient: 20, hardware: true, plain: false, led: false },
 		monitor: { preview: 1, samples: 1 },
 		raster: 1920,
 		source: 'flow',
@@ -82,7 +82,7 @@ export function makeProfile( state, geom = TWIN ) {
 		format: 'arc-f9-2',
 		display: {
 			finish: d.finish, send: 1 + d.send, monitorEdges: layers.monitor.edges, sendEdges: layers.projector.edges,
-			look: d.look, bloom: d.bloom, studioLight: d.studioLight, ambient: d.ambient, hardware: d.hardware,
+			look: d.look, edges: d.edges, bloom: d.bloom, studioLight: d.studioLight, ambient: d.ambient, hardware: d.hardware,
 			mt: layers.monitor.twin, mc: layers.monitor.content, mg: layers.monitor.grid, plain: d.plain
 		},
 		calibration: {
@@ -207,7 +207,7 @@ export function applyProfile( state, input, geom = TWIN, { only = false, keepLen
 
 		Object.assign( next.display, {
 			finish: display.finish, send: Math.max( 0, display.send - 1 ), look: [ 0, 1, 2, 3 ].includes( display.look ) ? display.look : 0,
-			bloom: Number.isFinite( display.bloom ) ? display.bloom : 85, studioLight: display.studioLight !== false,
+			bloom: Number.isFinite( display.bloom ) ? display.bloom : 85, edges: inRange( display.edges, [ 0, 100 ] ) ? display.edges : 100, studioLight: display.studioLight !== false,
 			ambient: display.ambient, hardware: display.hardware, plain: display.plain
 		} );
 		Object.assign( next.layers.monitor, { twin: display.mt, content: display.mc, grid: display.mg, edges: display.monitorEdges === true } );

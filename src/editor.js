@@ -937,7 +937,8 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			get: () => String( read().display.studioLight ), set: ( _, v ) => change( s => { s.display.studioLight = v === 'true' || v === true; s.layers.monitor.twin = true; }, 'Twin lighting' ) } );
 		field( numberField( 'display.ambient', 'Ambient', [ 0, 100, 1 ], { unit: '%', title: 'Room illumination independent of projected content.' } ) );
 		field( choiceField( 'display.look', 'Edges', EDGE_LOOKS, { title: 'Clean room seams or illuminated architectural outlines. Shared by both Edges layers.' } ) );
-		field( numberField( 'display.bloom', 'Glow', [ 0, 150, 1 ], { unit: '%', visible: () => read().display.look > 0 } ) );
+		field( numberField( 'display.edges', 'Edge opacity', [ 0, 100, 1 ], { unit: '%', title: 'How strongly the Edges layers draw. 0% turns them off.' } ) );
+		field( numberField( 'display.bloom', 'Glow', [ 0, 150, 1 ], { unit: '%', visible: () => read().display.look > 0 && read().display.edges > 0 } ) );
 		field( choiceField( 'display.send', 'Projector', FINISHES, { title: 'What the projector Twin layer sends. Turn on Twin in the projector layers to project it.' } ) );
 		field( switchField( 'display.hardware', 'Projector model', { title: 'Include the physical projector model in the view and still render.' } ) );
 		const still = buttons( [ 1920, 3840 ].map( w => ( {

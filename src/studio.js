@@ -130,7 +130,7 @@ export class Studio {
 		const rig = () => ( { room, curve: val( new V() ), spill: val( true ), origin: val( new V() ), basis: val( new T.Matrix3() ), center: val( new T.Vector2() ), diameter: val( 0 ), halfFov: val( 0 ), law: val( 0 ) } );
 		const U = this.U = {
 			roomFit: val( false ), staged: val( false ), exhibit: val( 0 ), subject: val( new V() ), ...rig(),
-			edgeLook: val( 1 ), glowPower: val( 0.85 ), sendEdges: val( false ), twinStyle: val( 0 ),
+			edgeLook: val( 1 ), glowPower: val( 0.85 ), edgeOpacity: val( 1 ), sendEdges: val( false ), twinStyle: val( 0 ),
 			atlasTex: val( atlas ), stoneTex: val( stone ), floorTex: tex( 'Floor' ),
 			pinCount: val( 0 ), pins: val( Array.from( { length: 32 }, () => new T.Vector4() ) ), falloff: val( 1 ), targetPin: val( new T.Vector2( - 1, - 1 ) ),
 			wallMode: val( 0 ), wrapShift: val( 0 ), boxes: val( Array.from( { length: 4 }, () => new T.Vector4() ) ),
@@ -201,7 +201,7 @@ export class Studio {
 		M.monitorEdges.value = Mon.edges;
 		M.studioLight.value = d.studioLight;
 		U.sendEdges.value = P.edges;
-		U.edgeLook.value = d.look; U.glowPower.value = d.bloom / 100;
+		U.edgeLook.value = d.look; U.glowPower.value = d.bloom / 100; U.edgeOpacity.value = ( d.edges ?? 100 ) / 100;
 		U.twinStyle.value = 1 + d.send;
 		this.assembly.visible = d.hardware;
 		U.roomFit.value = state.media.layout === 2; U.flatMedia.value = state.media.layout === 1;
