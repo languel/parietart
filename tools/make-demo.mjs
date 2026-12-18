@@ -64,7 +64,7 @@ for ( const [ i, spec ] of STRINGS.entries() ) {
 	const clearance = closest.distanceTo( eye );
 	if ( clearance < 0.6 ) throw new Error( `String ${ i + 1 } passes ${ clearance.toFixed( 2 ) } m from the audience` );
 	const color = new THREE.Color().setHSL( ( spec.midi % 12 ) / 12, 0.85, 0.6 );
-	const mesh = new THREE.Mesh( new THREE.TubeGeometry( new THREE.LineCurve3( a, b ), 1, 0.02, 8, false ), new THREE.MeshBasicMaterial( { color } ) );
+	const mesh = new THREE.Mesh( new THREE.TubeGeometry( new THREE.LineCurve3( a, b ), 1, 0.03, 8, false ), new THREE.MeshBasicMaterial( { color } ) );
 	mesh.name = `String ${ i + 1 } · ${ noteName( spec.midi ) }`;
 	mesh.userData.string = { a: spec.a, b: spec.b, midi: spec.midi };
 	group.add( mesh );
@@ -93,7 +93,8 @@ camera.uuid = id();
 const arcf9 = defaultState();
 arcf9.source = 'scene';
 arcf9.layers.monitor = { twin: false, edges: true, grid: false, content: true };
-arcf9.play = { output: 'twin', view: 'orbit' };
+arcf9.play = { output: 'twin', view: 'inside', drift: true };
+arcf9.display.look = 0; // seams only: the strings carry the light
 
 scene.userData.arcf9 = arcf9;
 

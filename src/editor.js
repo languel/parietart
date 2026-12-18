@@ -767,6 +767,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			title: 'What Play mode and published pages show. Projector feed sends the warped frame, as an installation needs. Twin room shows the projection in the digital twin, for viewers without a projector.' } );
 		field( { path: P + 'play.view', label: 'Twin view', options: Object.fromEntries( VIEWS ), default: 'orbit', keyable: false,
 			visible: () => read().play.output === 'twin', title: 'The first view of the twin in Play mode. Viewers can drag to look around.' } );
+		field( switchField( 'play.drift', 'Drift', { keyable: false, visible: () => read().play.output === 'twin', title: 'Turn the twin view slowly until a viewer drags, and again after 12 s.' } ) );
 		onUpdate( state => {
 
 			const g = studio?.geom ?? geom;

@@ -10,12 +10,15 @@
 
 [**Strings in the Air · inside the instrument**](https://languel.github.io/parietart/) puts plucked strings through the ARC F9 room and projects them from inside. [Play it](https://languel.github.io/parietart/demo/) or [open it in Threeditor](https://languel.github.io/threeditor/#file=https://languel.github.io/parietart/demo/app.json).
 
-- Keys A–K (or 1–8) pluck the strings from low to high. A ghost player improvises when nobody plays.
+- You start inside, where the audience stands; the view drifts until you drag. **Room** shows the whole twin.
+- On a phone, hold anywhere to open a circle of strings under your finger and slide around it to strum. A tap plucks the next note. Keys A–K (or 1–8) pluck from low to high. A ghost player improvises when nobody plays.
 - [demo/](demo/) is a Threeditor project folder: `app.json` with the ARC F9 add-on and [demo/addons/strings.js](demo/addons/strings.js), which adds Karplus–Strong sound, vibration and sound-wave rings in Play mode.
 - `npm run demo` regenerates `app.json` from [tools/make-demo.mjs](tools/make-demo.mjs).
-- **Play output → Twin room** shows the projection mapped onto the twin, for viewers without a projector. The demo uses it.
+- **Play output → Twin room** shows the projection mapped onto the twin, for viewers without a projector, with an Inside/Room switch and optional **Drift**. The demo uses it.
 
-![Strings projected onto the twin room](docs/images/strings-twin.png)
+| Inside, on a desktop | The circle controller on a phone |
+| --- | --- |
+| ![Strings and sound-wave rings inside the twin room](docs/images/strings-twin.png) | ![The circle of strings open under a finger](docs/images/strings-phone.png) |
 
 ## Install
 

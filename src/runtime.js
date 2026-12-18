@@ -24,12 +24,26 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 	let ready = false, last = '', mediaKey = '';
 	const wallKeys = [ '', '', '', '' ];
 	// Twin room: the Studio's monitor, which viewers can orbit or look around in.
-	let controls = null, viewSet = false;
+	let controls = null, view = null, idleSince = 0, toggle = null;
+	const VIEW_IDS = [ 'orbit', 'inside', 'back', 'under' ];
+	const showView = id => {
+
+		view = id;
+		studio.setView( id, controls );
+		controls.autoRotate = !! initial.play.drift;
+		controls.autoRotateSpeed = id === 'inside' ? 0.35 : 0.5;
+		toggle?.querySelectorAll( 'button' ).forEach( b => b.setAttribute( 'aria-pressed', String( b.dataset.view === id ) ) );
+
+	};
 	studio.ready.then( () => {
 
 		if ( twin ) {
 
 			controls = new OrbitControls( studio.camera, canvas );
+			// Drift slowly until someone looks around, and again after a while.
+			controls.addEventListener( 'start', () => { controls.autoRotate = false; idleSince = Infinity; } );
+			controls.addEventListener( 'end', () => { idleSince = performance.now(); } );
+			toggle = viewToggle( host, id => showView( id ) );
 
 		}
 		ready = true;
@@ -74,7 +88,12 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 		if ( twin ) {
 
 			// The first view waits for the room and audience from the first sync.
-			if ( ! viewSet ) { viewSet = true; studio.setView( [ 'orbit', 'inside', 'back', 'under' ].includes( initial.play.view ) ? initial.play.view : 'orbit', controls ); }
+			if ( ! view ) showView( VIEW_IDS.includes( initial.play.view ) ? initial.play.view : 'orbit' );
+			if ( initial.play.drift && ! controls.autoRotate && performance.now() - idleSince > 12000 ) controls.autoRotate = true;
+			// Inside on a portrait screen: keep about 100° across, so the room still surrounds you.
+			const cam = studio.camera;
+			const fov = view === 'inside' ? ( w < h ? Math.min( 115, 2 * Math.atan( Math.tan( Math.PI * 50 / 180 ) * h / w ) * 180 / Math.PI ) : 77 ) : cam.fov;
+			if ( cam.fov !== fov ) { cam.fov = fov; cam.updateProjectionMatrix(); }
 			controls.update();
 			studio.frame( { view: { width: w, height: h } } );
 
@@ -100,10 +119,34 @@ export function runtimeHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asse
 
 			engine.render = original;
 			controls?.dispose();
+			toggle?.remove();
 			canvas.remove();
 			studio.dispose();
 
 		}
 	};
+
+}
+
+// Inside or Room: a small switch over the twin.
+function viewToggle( host, choose ) {
+
+	const bar = document.createElement( 'div' );
+	bar.className = 'arcf9-viewtoggle';
+	bar.style.cssText = 'position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)';
+	for ( const [ id, label ] of [ [ 'inside', 'Inside' ], [ 'orbit', 'Room' ] ] ) {
+
+		const b = document.createElement( 'button' );
+		b.type = 'button'; b.textContent = label; b.dataset.view = id;
+		b.style.cssText = 'appearance:none;border:0;padding:8px 14px;color:#eee;background:rgba(0,0,0,.45);cursor:pointer';
+		b.addEventListener( 'click', () => choose( id ) );
+		bar.append( b );
+
+	}
+	const style = document.createElement( 'style' );
+	style.textContent = '.arcf9-viewtoggle button[aria-pressed="true"]{background:rgba(255,255,255,.88)!important;color:#111!important}';
+	bar.append( style );
+	host.append( bar );
+	return bar;
 
 }

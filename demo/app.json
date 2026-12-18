@@ -122,7 +122,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -150,7 +150,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -178,7 +178,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -206,7 +206,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -234,7 +234,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -262,7 +262,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -290,7 +290,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			},
@@ -318,7 +318,7 @@
 					]
 				},
 				"tubularSegments": 1,
-				"radius": 0.02,
+				"radius": 0.03,
 				"radialSegments": 8,
 				"closed": false
 			}
@@ -898,7 +898,7 @@
 					"display": {
 						"finish": 0,
 						"send": 0,
-						"look": 1,
+						"look": 0,
 						"bloom": 85,
 						"studioLight": true,
 						"ambient": 20,
@@ -973,7 +973,8 @@
 					},
 					"play": {
 						"output": "twin",
-						"view": "orbit"
+						"view": "inside",
+						"drift": true
 					}
 				}
 			},

@@ -408,7 +408,7 @@ function defaultState(geom = TWIN) {
     scene: { wallStage: false },
     unstill: { cast: 3, tempo: 1, trail: 5, seed: 1 },
     walls: { mode: 0, shift: 0, face: 0, boxes: [0, 1, 2, 3].map((i) => fullBox(i, geom)), urls: ["", "", "", ""], names: ["", "", "", ""] },
-    play: { output: "projector", view: "orbit" }
+    play: { output: "projector", view: "orbit", drift: false }
   };
 }
 function normalizeState(saved, geom = TWIN) {
@@ -2836,6 +2836,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       visible: () => read().play.output === "twin",
       title: "The first view of the twin in Play mode. Viewers can drag to look around."
     });
+    field(switchField("play.drift", "Drift", { keyable: false, visible: () => read().play.output === "twin", title: "Turn the twin view slowly until a viewer drags, and again after 12 s." }));
     onUpdate((state) => {
       const g = studio?.geom ?? geom;
       info.textContent = studioError ? "Unable to load the twin \xB7 " + studioError.message : [g.width, g.depth, g.height].map((v) => v.toFixed(3)).join(" \xD7 ") + " m \xB7 " + (state.linked ? "SETUP" : "FIXED MOUNT") + " \xB7 " + (JSON.stringify(state.correction) === JSON.stringify(state.mount) || state.linked ? "Matched" : "Offset");
@@ -3339,10 +3340,26 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
   host.append(canvas);
   let ready = false, last = "", mediaKey = "";
   const wallKeys = ["", "", "", ""];
-  let controls = null, viewSet = false;
+  let controls = null, view = null, idleSince = 0, toggle = null;
+  const VIEW_IDS = ["orbit", "inside", "back", "under"];
+  const showView = (id) => {
+    view = id;
+    studio.setView(id, controls);
+    controls.autoRotate = !!initial.play.drift;
+    controls.autoRotateSpeed = id === "inside" ? 0.35 : 0.5;
+    toggle?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === id)));
+  };
   studio.ready.then(() => {
     if (twin) {
       controls = new OrbitControls2(studio.camera, canvas);
+      controls.addEventListener("start", () => {
+        controls.autoRotate = false;
+        idleSince = Infinity;
+      });
+      controls.addEventListener("end", () => {
+        idleSince = performance.now();
+      });
+      toggle = viewToggle(host, (id) => showView(id));
     }
     ready = true;
   }).catch((error) => {
@@ -3375,9 +3392,13 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
     const dpr = Math.min(2, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h2 = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (twin) {
-      if (!viewSet) {
-        viewSet = true;
-        studio.setView(["orbit", "inside", "back", "under"].includes(initial.play.view) ? initial.play.view : "orbit", controls);
+      if (!view) showView(VIEW_IDS.includes(initial.play.view) ? initial.play.view : "orbit");
+      if (initial.play.drift && !controls.autoRotate && performance.now() - idleSince > 12e3) controls.autoRotate = true;
+      const cam = studio.camera;
+      const fov = view === "inside" ? w < h2 ? Math.min(115, 2 * Math.atan(Math.tan(Math.PI * 50 / 180) * h2 / w) * 180 / Math.PI) : 77 : cam.fov;
+      if (cam.fov !== fov) {
+        cam.fov = fov;
+        cam.updateProjectionMatrix();
       }
       controls.update();
       studio.frame({ view: { width: w, height: h2 } });
@@ -3401,10 +3422,30 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
     dispose() {
       engine.render = original;
       controls?.dispose();
+      toggle?.remove();
       canvas.remove();
       studio.dispose();
     }
   };
+}
+function viewToggle(host, choose) {
+  const bar = document.createElement("div");
+  bar.className = "arcf9-viewtoggle";
+  bar.style.cssText = "position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)";
+  for (const [id, label] of [["inside", "Inside"], ["orbit", "Room"]]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.dataset.view = id;
+    b.style.cssText = "appearance:none;border:0;padding:8px 14px;color:#eee;background:rgba(0,0,0,.45);cursor:pointer";
+    b.addEventListener("click", () => choose(id));
+    bar.append(b);
+  }
+  const style = document.createElement("style");
+  style.textContent = '.arcf9-viewtoggle button[aria-pressed="true"]{background:rgba(255,255,255,.88)!important;color:#111!important}';
+  bar.append(style);
+  host.append(bar);
+  return bar;
 }
 
 // src/addon.js
