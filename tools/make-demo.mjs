@@ -92,7 +92,7 @@ camera.uuid = id();
 
 const arcf9 = defaultState();
 arcf9.source = 'scene';
-arcf9.layers.monitor = { twin: false, edges: true, grid: false, content: true };
+arcf9.layers.monitor = { twin: true, edges: true, grid: true, content: true }; // the room as ARC F9 Studio shows it
 arcf9.play = { output: 'twin', view: 'inside', drift: true };
 arcf9.display.look = 0; // seams only: the strings carry the light
 

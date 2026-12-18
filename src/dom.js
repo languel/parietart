@@ -71,7 +71,9 @@ export const CSS = `
 .arcf9-layers { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: #0d0f12cc; }
 .arcf9-layers small { font: 10px ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
 .arcf9-layers .addon-segmented { margin: 0; }
-.arcf9-close { margin-left: auto; font-size: 16px; line-height: 1; }
+.arcf9-layer .arcf9-bar .arcf9-present { margin-left: auto; }
+.arcf9-layer .arcf9-bar .arcf9-present, .arcf9-layer .arcf9-bar .arcf9-present:hover { background: #9fe5c9 !important; color: #111 !important; font-weight: 600; }
+.arcf9-close { font-size: 16px; line-height: 1; }
 .arcf9-foot { position: absolute; left: 56px; bottom: 10px; pointer-events: none; max-width: 60%; }
 .arcf9-note { margin: 0; font: 11px ui-monospace, monospace; letter-spacing: .04em; color: #a6b0b9; }
 .arcf9-hint { margin: 4px 0 0; color: #8d959c; }

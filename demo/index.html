@@ -4,7 +4,8 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Strings in the Air · inside the instrument</title>
-	<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+	<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}
+	.studio-link{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(0,0,0,.45);color:#eee;font:600 13px system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px)}</style>
 	<script type="importmap">{
 	"imports": {
 		"three": "https://languel.github.io/threeditor/build/three.module.js",
@@ -16,7 +17,10 @@
 }</script>
 </head>
 <body>
+	<!-- Presentation here; the same project in the Threeditor Studio view there. -->
+	<a class="studio-link" id="studio" href="https://languel.github.io/threeditor/" title="The same project in Threeditor, with the ARC F9 Studio view">Studio ↗</a>
 	<script type="module">
+		document.getElementById( 'studio' ).href = 'https://languel.github.io/threeditor/#edit=' + new URL( 'app.json', location.href ).href;
 		// Serve this folder (for example: npx serve, or python3 -m http.server)
 		// and open it. Edit it in threeditor with File → Open Project….
 		import { playApp } from 'https://languel.github.io/threeditor/engine/index.js';

@@ -147,6 +147,14 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 		if ( ! studio || ! running() ) return;
 		const now = performance.now(), dt = Math.min( ( now - session.time ) / 1000, 0.08 );
 		session.time = now;
+		// Presenting: Play draws the piece, so the hidden Studio view rests.
+		if ( document.body.classList.contains( 'presenting' ) && ! session.outputs.size ) {
+
+			session.dirty = true;
+			session.frame = requestAnimationFrame( tick );
+			return;
+
+		}
 		syncStudio();
 		studio.content = scene();
 		studio.advance( dt );
@@ -351,6 +359,15 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 
 	}
 
+	// Presentation and the Studio view are the two ways to show a project:
+	// the piece as visitors meet it, and the room it is made for.
+	function present() {
+
+		if ( editor.player?.present ) editor.player.present();
+		else notify( 'Use Play to present' );
+
+	}
+
 	function closeStudio() {
 
 		session.layer?.dispose();
@@ -372,6 +389,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			this.projector = layerBar( 'Projector', 'projector' );
 			this.monitor = layerBar( 'Monitor', 'monitor' );
 			this.pause = h( 'button', { className: 'Button', textContent: 'Pause', title: 'Pause or resume the content. Space.', onclick: togglePause } );
+			this.presentButton = h( 'button', { className: 'Button arcf9-present', textContent: 'Present', title: 'Play the project as visitors see it. Escape, or the corner button, comes back here.', onclick: present } );
 			const close = h( 'button', { className: 'Button arcf9-close', textContent: '×', title: 'Close the Studio view', ariaLabel: 'Close the Studio view', onclick: closeStudio } );
 			this.thumbCanvas = h( 'canvas', { className: 'arcf9-thumb', width: 640, height: 360, title: 'Projector feed · click for fullscreen output', onclick: () => openFullscreen() } );
 			this.boardCanvas = h( 'canvas', { className: 'arcf9-board', hidden: true } );
@@ -381,7 +399,7 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 			this.pinMark = h( 'div', { className: 'arcf9-pin', hidden: true } );
 			this.root.append(
 				this.view, this.boardCanvas, this.pinMark,
-				h( 'div', { className: 'arcf9-bar' }, this.views, this.projector.dom, this.monitor.dom, this.pause, close ),
+				h( 'div', { className: 'arcf9-bar' }, this.views, this.projector.dom, this.monitor.dom, this.pause, this.presentButton, close ),
 				h( 'div', { className: 'arcf9-foot' }, this.status, this.hint ),
 				this.thumbCanvas, this.legend
 			);
@@ -1129,7 +1147,13 @@ export function editorHalf( ctx, { GLTFLoader, OrbitControls, EXRExporter, asset
 
 	// --- Commands, toolbar and agent tools -----------------------------------
 
+	// A project made for the room opens on the room.
+	const openForProject = () => { if ( scene().userData.arcf9 && ! session.layer ) openStudio(); };
+	openForProject();
+	on( 'projectLoaded', () => setTimeout( openForProject ) );
+
 	addCommand( { id: 'studio', label: 'ARC F9: Studio View', run: () => session.layer ? closeStudio() : openStudio() } );
+	addCommand( { id: 'present', label: 'ARC F9: Present', run: present } );
 	addCommand( { id: 'output', label: 'ARC F9: Output Window', run: openWindow } );
 	addCommand( { id: 'fullscreen', label: 'ARC F9: Fullscreen Output', run: openFullscreen } );
 	addCommand( { id: 'calibrate', label: 'ARC F9: Calibrate', run: pins.toggle } );

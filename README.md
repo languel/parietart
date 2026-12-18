@@ -8,7 +8,9 @@
 
 ## Demo
 
-[**Strings in the Air · inside the instrument**](https://languel.github.io/parietart/) puts plucked strings through the ARC F9 room and projects them from inside. [Play it](https://languel.github.io/parietart/demo/) or [open it in Threeditor](https://languel.github.io/threeditor/#file=https://languel.github.io/parietart/demo/app.json).
+[**Strings in the Air · inside the instrument**](https://languel.github.io/parietart/) puts plucked strings through the ARC F9 room and projects them from inside. [Play it](https://languel.github.io/parietart/demo/), [present it in Threeditor](https://languel.github.io/threeditor/#play=https://languel.github.io/parietart/demo/app.json) or [open it in the Threeditor Studio view](https://languel.github.io/threeditor/#edit=https://languel.github.io/parietart/demo/app.json).
+
+The two Threeditor links open the project without asking to replace anything: the browser's own saved project and settings are left alone, and nothing is autosaved. `#play=` starts in presentation; the corner button (or Escape) goes to the editor, where **Present** goes back. `#edit=` starts in the editor. The add-ons' editor halves ask for permission once the editor shows. The standalone page has a **Studio** link to the same view.
 
 - You start inside, where the audience stands; the view drifts until you drag. **Room** shows the whole twin.
 - On a phone, hold anywhere to open a circle of strings under your finger and slide around it to strum. A tap plucks the next note. Keys A–K (or 1–8) pluck from low to high.
@@ -31,7 +33,8 @@ The add-on loads the twin model and textures from `arcf9/assets/` next to the mo
 
 ## Use
 
-- **Studio view** opens the monitor over the viewport: Orbit, Audience, Rear and Ceiling views, the projector and monitor layer bars (Twin, Edges, Grid, Content), a feed thumbnail, and the pixel-density probe. Escape closes it.
+- **Studio view** opens the monitor over the viewport: Orbit, Audience, Rear and Ceiling views, the projector and monitor layer bars (Twin, Edges, Grid, Content), a feed thumbnail, and the pixel-density probe. It opens by itself when a project with ARC F9 settings loads. Escape closes it.
+- **Present** in the Studio view plays the project full window, as visitors see it. Escape, or the corner button on a touch screen, returns to the Studio view.
 - **Scene & audience → Content** chooses Flow field, Unstill, Black, **Threeditor scene** or an image or movie. The editor scene is rendered from the audience eye into a cube map and mapped through the lens, or onto the front wall with **Wall stage**. Change the scene and the projection follows.
 - **Lens**, **Grid**, **Twin display** and **Wall placement** carry the Studio's controls. Every slider is an ordinary threeditor property row, so it can be keyed on the timeline.
 - **Pins → Calibrate** (or **K**) shows the warped grid with handles. Drag a handle, or use N to step through candidates, the arrow keys to nudge and P to pin. One drag is one undo step. **Fit lens** and **Compare lenses** solve the optics from your pins.

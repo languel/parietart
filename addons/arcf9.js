@@ -1843,7 +1843,9 @@ var CSS = `
 .arcf9-layers { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: #0d0f12cc; }
 .arcf9-layers small { font: 10px ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
 .arcf9-layers .addon-segmented { margin: 0; }
-.arcf9-close { margin-left: auto; font-size: 16px; line-height: 1; }
+.arcf9-layer .arcf9-bar .arcf9-present { margin-left: auto; }
+.arcf9-layer .arcf9-bar .arcf9-present, .arcf9-layer .arcf9-bar .arcf9-present:hover { background: #9fe5c9 !important; color: #111 !important; font-weight: 600; }
+.arcf9-close { font-size: 16px; line-height: 1; }
 .arcf9-foot { position: absolute; left: 56px; bottom: 10px; pointer-events: none; max-width: 60%; }
 .arcf9-note { margin: 0; font: 11px ui-monospace, monospace; letter-spacing: .04em; color: #a6b0b9; }
 .arcf9-hint { margin: 4px 0 0; color: #8d959c; }
@@ -2184,6 +2186,11 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     if (!studio || !running()) return;
     const now = performance.now(), dt = Math.min((now - session.time) / 1e3, 0.08);
     session.time = now;
+    if (document.body.classList.contains("presenting") && !session.outputs.size) {
+      session.dirty = true;
+      session.frame = requestAnimationFrame(tick);
+      return;
+    }
     syncStudio();
     studio.content = scene();
     studio.advance(dt);
@@ -2391,6 +2398,10 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
     refreshPanels();
     return layer;
   }
+  function present() {
+    if (editor.player?.present) editor.player.present();
+    else notify("Use Play to present");
+  }
   function closeStudio() {
     session.layer?.dispose();
     session.layer = null;
@@ -2411,6 +2422,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       this.projector = layerBar("Projector", "projector");
       this.monitor = layerBar("Monitor", "monitor");
       this.pause = h("button", { className: "Button", textContent: "Pause", title: "Pause or resume the content. Space.", onclick: togglePause });
+      this.presentButton = h("button", { className: "Button arcf9-present", textContent: "Present", title: "Play the project as visitors see it. Escape, or the corner button, comes back here.", onclick: present });
       const close2 = h("button", { className: "Button arcf9-close", textContent: "\xD7", title: "Close the Studio view", ariaLabel: "Close the Studio view", onclick: closeStudio });
       this.thumbCanvas = h("canvas", { className: "arcf9-thumb", width: 640, height: 360, title: "Projector feed \xB7 click for fullscreen output", onclick: () => openFullscreen() });
       this.boardCanvas = h("canvas", { className: "arcf9-board", hidden: true });
@@ -2427,7 +2439,7 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
         this.view,
         this.boardCanvas,
         this.pinMark,
-        h("div", { className: "arcf9-bar" }, this.views, this.projector.dom, this.monitor.dom, this.pause, close2),
+        h("div", { className: "arcf9-bar" }, this.views, this.projector.dom, this.monitor.dom, this.pause, this.presentButton, close2),
         h("div", { className: "arcf9-foot" }, this.status, this.hint),
         this.thumbCanvas,
         this.legend
@@ -3326,7 +3338,13 @@ function editorHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControls
       note.hidden = state.calibration.anchors.length > 0;
     });
   }, false);
+  const openForProject = () => {
+    if (scene().userData.arcf9 && !session.layer) openStudio();
+  };
+  openForProject();
+  on("projectLoaded", () => setTimeout(openForProject));
   addCommand({ id: "studio", label: "ARC F9: Studio View", run: () => session.layer ? closeStudio() : openStudio() });
+  addCommand({ id: "present", label: "ARC F9: Present", run: present });
   addCommand({ id: "output", label: "ARC F9: Output Window", run: openWindow });
   addCommand({ id: "fullscreen", label: "ARC F9: Fullscreen Output", run: openFullscreen });
   addCommand({ id: "calibrate", label: "ARC F9: Calibrate", run: pins.toggle });
@@ -3467,7 +3485,7 @@ function runtimeHalf(ctx, { GLTFLoader: GLTFLoader2, OrbitControls: OrbitControl
 function viewToggle(host, choose) {
   const bar = document.createElement("div");
   bar.className = "arcf9-viewtoggle";
-  bar.style.cssText = "position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)";
+  bar.style.cssText = "position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)";
   for (const [id, label] of [["inside", "Inside"], ["orbit", "Room"]]) {
     const b = document.createElement("button");
     b.type = "button";

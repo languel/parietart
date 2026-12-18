@@ -892,9 +892,9 @@
 							"content": true
 						},
 						"monitor": {
-							"twin": false,
+							"twin": true,
 							"edges": true,
-							"grid": false,
+							"grid": true,
 							"content": true
 						}
 					},

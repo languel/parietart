@@ -133,7 +133,7 @@ function viewToggle( host, choose ) {
 
 	const bar = document.createElement( 'div' );
 	bar.className = 'arcf9-viewtoggle';
-	bar.style.cssText = 'position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)';
+	bar.style.cssText = 'position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:3;display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;font:600 13px system-ui,sans-serif;backdrop-filter:blur(6px)';
 	for ( const [ id, label ] of [ [ 'inside', 'Inside' ], [ 'orbit', 'Room' ] ] ) {
 
 		const b = document.createElement( 'button' );
