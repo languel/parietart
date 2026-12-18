@@ -25,7 +25,10 @@
 			"name": "Strings in the Air",
 			"url": "addons/strings.js",
 			"enabled": true,
-			"options": {}
+			"options": {
+				"performers": true,
+				"ghost": false
+			}
 		}
 	],
 	"camera": {

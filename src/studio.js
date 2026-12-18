@@ -389,8 +389,37 @@ export class Studio {
 	renderContent( draw ) {
 
 		const hidden = [];
-		for ( const o of this.excluded ) if ( o.visible ) { o.visible = false; hidden.push( o ); }
+		for ( const o of [ ...this.excluded, ...this.bodies() ] ) if ( o.visible ) { o.visible = false; hidden.push( o ); }
 		try { draw(); } finally { for ( const o of hidden ) o.visible = true; }
+
+	}
+
+	// Objects marked userData.physical stand in the room, like visitors: the
+	// twin draws them as solid things and the projector never sees them.
+	bodies() {
+
+		const list = [];
+		this.content?.traverse( o => { if ( o.userData?.physical ) list.push( o ); } );
+		return list;
+
+	}
+
+	renderBodies( camera ) {
+
+		const content = this.content, bodies = this.bodies();
+		if ( ! bodies.length ) return;
+		const keep = new Set();
+		for ( const b of bodies ) { b.traverse( o => keep.add( o ) ); b.traverseAncestors( o => keep.add( o ) ); }
+		const hidden = [];
+		content.traverse( o => { if ( ! keep.has( o ) && o.visible && ( o.isMesh || o.isLine || o.isPoints || o.isSprite ) ) { o.visible = false; hidden.push( o ); } } );
+		const { background } = content, autoClear = this.renderer.autoClear;
+		content.background = null; this.renderer.autoClear = false;
+		try { this.renderer.render( content, camera ); } finally {
+
+			content.background = background; this.renderer.autoClear = autoClear;
+			for ( const o of hidden ) o.visible = true;
+
+		}
 
 	}
 
@@ -488,6 +517,7 @@ export class Studio {
 			renderer.setViewport( 0, 0, view.width, view.height );
 			renderer.setClearColor( 0x101215 ); renderer.clear();
 			renderer.render( this.scene, cam );
+			if ( this.state?.source === 'scene' ) this.renderBodies( cam );
 
 		}
 

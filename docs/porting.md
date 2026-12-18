@@ -40,3 +40,4 @@ Profiles (`arc-f9-2` and legacy `arc-f9-1`), calibrations (`arc-f9-calibration-1
 - One pin drag is one undo step, as is each arrow-key nudge.
 - Calibrate shows the grid on the projector. Your projector layers return when you choose Done.
 - The Studio view covers the viewport and leaves the sidebar (N) on top, so panels stay usable while it is open.
+- Objects marked `userData.physical` in the scene, such as people, are drawn in the twin as bodies and left out of the projected feed.

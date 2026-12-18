@@ -108,7 +108,7 @@ const app = {
 	},
 	addons: [
 		{ id: 'parietart.arcf9', name: 'ARC F9', url: '../addons/arcf9.js', enabled: true, options: {} },
-		{ id: 'parietart.strings', name: 'Strings in the Air', url: 'addons/strings.js', enabled: true, options: {} }
+		{ id: 'parietart.strings', name: 'Strings in the Air', url: 'addons/strings.js', enabled: true, options: { performers: true, ghost: false } }
 	],
 	camera: camera.toJSON(),
 	controls: { center: [ 0, 1.3, - 3.35 ] },

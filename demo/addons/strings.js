@@ -6,7 +6,8 @@
 // sends out rings like sound waves. Keys A–K (or 1–8) pluck the strings
 // from low to high. On a phone, hold anywhere: a circle of strings opens
 // under your finger, and sliding around it strums. A tap plucks the next
-// note. When nobody plays, a ghost player improvises.
+// note. When nobody plays, a ghost player improvises. With Performers on,
+// visitors walk the room and two of them hold a string that a third plays.
 //
 // Hand tracking and the full instrument are in Strings in the Air:
 // https://languel.github.io/threejslessons/airstrings.html
@@ -23,7 +24,9 @@ export default {
 	options: {
 		ghost: { type: 'boolean', default: true, label: 'Ghost player' },
 		volume: { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Volume' },
-		sustain: { type: 'number', default: 3.5, min: 0.5, max: 8, step: 0.1, label: 'Sustain (s)' }
+		sustain: { type: 'number', default: 3.5, min: 0.5, max: 8, step: 0.1, label: 'Sustain (s)' },
+		performers: { type: 'boolean', default: false, label: 'Performers' },
+		motion: { type: 'string', default: '', label: 'Motion data URL' }
 	},
 
 	runtime( { scene, THREE, options } ) {
@@ -97,9 +100,13 @@ export default {
 		// --- Plucking -------------------------------------------------------------
 
 		let clock = 0, lastPlayer = - Infinity, ghostAt = 1.5, walk = 0;
-		function pluck( index, { velocity = 0.9, position = 0.25 + Math.random() * 0.5, human = true } = {} ) {
+		function pluck( index, options ) {
 
-			const s = strings[ ( index % strings.length + strings.length ) % strings.length ];
+			pluckString( strings[ ( index % strings.length + strings.length ) % strings.length ], options );
+
+		}
+		function pluckString( s, { velocity = 0.9, position = 0.25 + Math.random() * 0.5, human = true } = {} ) {
+
 			if ( human ) lastPlayer = clock;
 			s.energy = Math.min( 1.4, s.energy * 0.4 + velocity );
 			s.position = position;
@@ -144,6 +151,9 @@ export default {
 		} );
 		const flash = s => pad.flash( strings.indexOf( s ) );
 
+		// Visitors in the room, and a string made and played by bodies.
+		const troupe = options.performers ? performers( THREE, scene, { makeString, pluck: pluckString, motion: motionURL( options.motion ) } ) : null;
+
 		// The ghost player walks a pentatonic line and sometimes adds a fifth.
 		function ghost() {
 
@@ -165,7 +175,8 @@ export default {
 				clock += dt;
 				if ( master ) master.gain.value = options.volume;
 				if ( options.ghost && clock - lastPlayer > 6 && clock >= ghostAt ) ghost();
-				for ( const s of strings ) {
+				troupe?.update( dt );
+				for ( const s of troupe ? [ ...strings, ...troupe.strings ] : strings ) {
 
 					s.step( dt );
 					// Keep sounding, keep radiating: weaker rings while the string rings.
@@ -190,6 +201,7 @@ export default {
 				removeEventListener( 'keydown', onKey );
 				removeEventListener( 'pointerdown', unlock );
 				pad.dispose();
+				troupe?.dispose();
 				for ( const ring of rings ) { ring.removeFromParent(); ring.geometry.dispose(); ring.material.dispose(); }
 				for ( const s of strings ) s.restore();
 				ac?.close?.();
@@ -337,14 +349,246 @@ function touchPad( strings, { pluck, tap } ) {
 
 }
 
+// --- Performers ---------------------------------------------------------------
+//
+// Figures from Unstill's motion library (Quaternius and Gonzalo Furnier's
+// Universal Animation Library, CC0) walk the room as visitors. They are
+// marked userData.physical, so the ARC F9 twin draws them as bodies and the
+// projector never sees them. Every 30 seconds two of them meet, hold out
+// a hand and a string of light appears between them; a third dances
+// behind it and plucks it whenever a hand passes through.
+
+const BONES = [ [ 0, 1, 0.12 ], [ 1, 2, 0.07 ], [ 4, 7, 0.07 ], [ 10, 14, 0.09 ], [ 10, 4, 0.085 ], [ 14, 7, 0.085 ],
+	[ 4, 5, 0.045 ], [ 5, 6, 0.038 ], [ 7, 8, 0.045 ], [ 8, 9, 0.038 ], [ 10, 11, 0.065 ], [ 11, 12, 0.05 ], [ 12, 13, 0.04 ],
+	[ 14, 15, 0.065 ], [ 15, 16, 0.05 ], [ 16, 17, 0.04 ] ];
+const LOOP = 30;
+
+function motionURL( given ) {
+
+	if ( given ) return given;
+	const here = import.meta.url;
+	return /^https?:/.test( here ) ? new URL( '../../addons/arcf9/assets/steps.json', here ).href : 'https://languel.github.io/parietart/addons/arcf9/assets/steps.json';
+
+}
+
+function performers( THREE, scene, { makeString, pluck, motion } ) {
+
+	const group = new THREE.Group();
+	group.name = 'Performers';
+	group.userData.physical = true;
+	group.add( new THREE.HemisphereLight( 0xfff4e8, 0x2a2d36, 2.2 ) );
+	const key = new THREE.DirectionalLight( 0xffffff, 1.4 );
+	key.position.set( 1, 3, 2 );
+	group.add( key );
+	scene.add( group );
+
+	// The string they hold is light, so it lives in the scene, not in the group.
+	const material = new THREE.MeshBasicMaterial( { color: 0xffe2a8, transparent: true, opacity: 0 } );
+	const held = new THREE.Mesh( new THREE.BufferGeometry(), material );
+	held.name = 'Held string';
+	scene.add( held );
+	const string = makeString( THREE, held, { a: [ - 1, 1.2, - 5 ], b: [ 1, 1.2, - 5 ], midi: 57, radius: 0.028 } );
+	const strings = [ string ];
+
+	let clips = null, time = 0;
+	fetch( motion ).then( r => r.json() ).then( json => { clips = json; } ).catch( error => console.warn( 'Strings in the Air: no motion data', error.message ) );
+
+	// Who goes where, in seconds of the loop: [ time, x, z, clip, facing ].
+	// facing (radians) applies while standing; walking faces the way it goes.
+	const R = Math.PI / 2;
+	const cast = [
+		{ color: 0xd8d0c2, scale: 1.05, track: [ [ 0, - 3.4, - 1.4, 'Walk_Loop' ], [ 4.6, - 1.9, - 5.35, 'Idle_Talking_Loop', R ], [ 6, - 1.9, - 5.35, 'Spell_Simple_Idle_Loop', R ], [ 24, - 1.9, - 5.35, 'Idle_Talking_Loop', R ], [ 25.5, - 1.9, - 5.35, 'Walk_Loop' ], [ 30, - 3.4, - 1.4, 'Walk_Loop' ] ] },
+		{ color: 0xb8c6d4, scale: 1.0, track: [ [ 0, 3.4, - 1.0, 'Walk_Loop' ], [ 4.8, 1.9, - 5.35, 'Idle_Talking_Loop', - R ], [ 6, 1.9, - 5.35, 'Spell_Simple_Idle_Loop', - R ], [ 24, 1.9, - 5.35, 'Idle_Talking_Loop', - R ], [ 25.5, 1.9, - 5.35, 'Walk_Loop' ], [ 30, 3.4, - 1.0, 'Walk_Loop' ] ] },
+		{ color: 0xffb07a, scale: 1.08, dancer: true, track: [ [ 0, 3.2, - 6.1, 'Idle_Talking_Loop', 0 ], [ 7, 3.2, - 6.1, 'Walk_Loop' ], [ 9.5, 0.6, - 6.0, 'Sprint_Loop', 0 ], [ 22.5, 0.6, - 6.0, 'Walk_Loop' ], [ 26, 3.2, - 6.1, 'Idle_Talking_Loop', 0 ], [ 30, 3.2, - 6.1, 'Idle_Talking_Loop', 0 ] ] },
+		{ color: 0x9aa4ae, scale: 0.98, wander: [ [ - 3.4, - 0.6 ], [ - 3.5, - 3.4 ], [ - 2.6, - 6.3 ], [ 0.2, - 6.35 ], [ 3.0, - 6.3 ], [ 3.6, - 3.2 ], [ 3.0, - 0.6 ], [ 0, - 0.55 ] ] }
+	].map( spec => ( { ...spec, figure: figure( THREE, spec.color, group ), heading: 0, clip: null, previous: null, blend: 1, phase: Math.random() * 10, joints: Array.from( { length: 18 }, () => new THREE.Vector3() ), scratch: Array.from( { length: 18 }, () => new THREE.Vector3() ) } ) );
+	const [ left, right, dancer ] = cast;
+	const wanderLength = ( () => { const w = cast[ 3 ].wander; let l = 0; for ( let i = 0; i < w.length; i ++ ) l += Math.hypot( w[ ( i + 1 ) % w.length ][ 0 ] - w[ i ][ 0 ], w[ ( i + 1 ) % w.length ][ 1 ] - w[ i ][ 1 ] ); return l; } )();
+
+	function place( p, t ) {
+
+		if ( p.wander ) {
+
+			// Walk the loop at 0.8 m/s.
+			let d = ( t * 0.8 ) % wanderLength;
+			const w = p.wander;
+			for ( let i = 0; ; i = ( i + 1 ) % w.length ) {
+
+				const [ x0, z0 ] = w[ i ], [ x1, z1 ] = w[ ( i + 1 ) % w.length ], l = Math.hypot( x1 - x0, z1 - z0 );
+				if ( d <= l ) return { x: x0 + ( x1 - x0 ) * d / l, z: z0 + ( z1 - z0 ) * d / l, clip: 'Walk_Loop', heading: Math.atan2( x1 - x0, z1 - z0 ) };
+				d -= l;
+
+			}
+
+		}
+		const k = p.track, u = t % LOOP;
+		let i = k.findLastIndex( key => key[ 0 ] <= u );
+		const [ t0, x0, z0, clip, facing ] = k[ i ], [ t1, x1, z1 ] = k[ Math.min( i + 1, k.length - 1 ) ];
+		const f = t1 > t0 ? Math.min( 1, ( u - t0 ) / ( t1 - t0 ) ) : 0;
+		const moving = Math.hypot( x1 - x0, z1 - z0 ) > 0.01 && t1 > t0;
+		const out = { x: x0 + ( x1 - x0 ) * f, z: z0 + ( z1 - z0 ) * f, clip, heading: moving ? Math.atan2( x1 - x0, z1 - z0 ) : facing ?? p.heading };
+		// The dancer sways along the string and toward it, so the hands cross it in new places.
+		if ( p.dancer && clip !== 'Walk_Loop' && u > 9.5 && u < 22.5 ) {
+
+			const v = u - 9.5;
+			out.x += 1.1 * Math.sin( v * 0.55 ) - 0.6;
+			out.z += 0.12 * Math.sin( v * 1.7 );
+			out.clip = [ 'Sprint_Loop', 'Sprint_Loop', 'Spell_Simple_Idle_Loop', 'Sprint_Loop', 'Push_Loop' ][ Math.floor( v / 2.6 ) % 5 ];
+
+		}
+		return out;
+
+	}
+
+	function pose( p, t, dt ) {
+
+		const at = place( p, t );
+		if ( at.clip !== p.clip ) { p.previous = p.clip; p.clip = at.clip; p.blend = 0; }
+		p.blend = Math.min( 1, p.blend + dt / 0.45 );
+		let turn = ( ( at.heading - p.heading + Math.PI ) % ( 2 * Math.PI ) + 2 * Math.PI ) % ( 2 * Math.PI ) - Math.PI;
+		p.heading += turn * Math.min( 1, dt * 5 );
+		p.phase += dt;
+		sample( clips[ p.clip ], p.phase, p.joints );
+		if ( p.previous && p.blend < 1 ) {
+
+			sample( clips[ p.previous ], p.phase, p.scratch );
+			const w = p.blend * p.blend * ( 3 - 2 * p.blend );
+			for ( let j = 0; j < 18; j ++ ) p.joints[ j ].lerpVectors( p.scratch[ j ], p.joints[ j ], w );
+
+		}
+		const c = Math.cos( p.heading ), s = Math.sin( p.heading );
+		let low = Infinity;
+		for ( const v of p.joints ) low = Math.min( low, v.y );
+		for ( const v of p.joints ) v.set( at.x + ( v.x * c + v.z * s ) * p.scale, ( v.y - low ) * p.scale + 0.01, at.z + ( - v.x * s + v.z * c ) * p.scale );
+		p.figure.set( p.joints );
+
+	}
+
+	// The held string: grows from one hand to the other, then fades.
+	const lastSide = [ 0, 0 ], lastPluck = [ - 9, - 9 ], hand = new THREE.Vector3(), along = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3();
+	let lastAny = 0;
+	function play( t ) {
+
+		const u = t % LOOP;
+		const grow = Math.min( 1, Math.max( 0, ( u - 6.4 ) / 1.2 ) ), fade = Math.min( 1, Math.max( 0, ( 24.6 - u ) / 0.8 ) );
+		const shown = grow * fade;
+		material.opacity = Math.min( 1, shown * 1.4 );
+		held.visible = shown > 0.01;
+		if ( ! held.visible ) return;
+		from.copy( left.joints[ 6 ] ); to.copy( right.joints[ 6 ] );
+		to.lerpVectors( from, to, grow );
+		string.setEnds( from, to );
+		// Lower notes for longer strings.
+		const length = from.distanceTo( to );
+		string.midi = Math.round( 57 + 12 * Math.log2( 2.1 / Math.max( 0.6, length ) ) );
+		if ( grow < 1 || fade < 1 ) return;
+		// A hand passing through the string plucks it where it crossed.
+		along.subVectors( to, from );
+		const normal = new THREE.Vector3( - along.z, 0, along.x ).normalize();
+		[ 6, 9 ].forEach( ( j, n ) => {
+
+			hand.copy( dancer.joints[ j ] );
+			const side = Math.sign( hand.clone().sub( from ).dot( normal ) );
+			const k = hand.clone().sub( from ).dot( along ) / along.lengthSq();
+			const height = from.y + ( to.y - from.y ) * k;
+			if ( lastSide[ n ] && side !== lastSide[ n ] && k > 0.06 && k < 0.94 && Math.abs( hand.y - height ) < 0.35 && t - lastPluck[ n ] > 0.3 ) {
+
+				pluck( string, { velocity: 0.75 + Math.random() * 0.35, position: k, human: false } );
+				lastPluck[ n ] = t; lastAny = t;
+
+			}
+			lastSide[ n ] = side;
+
+		} );
+		// If the dance misses for a while, the nearest hand reaches in.
+		if ( u > 10 && u < 22.5 && t - lastAny > 2.4 ) {
+
+			const k = Math.min( 0.9, Math.max( 0.1, dancer.joints[ 6 ].clone().sub( from ).dot( along ) / along.lengthSq() ) );
+			pluck( string, { velocity: 0.6, position: k, human: false } );
+			lastAny = t;
+
+		}
+
+	}
+
+	return {
+		strings,
+		update( dt ) {
+
+			if ( ! clips ) return;
+			time += dt;
+			for ( const p of cast ) pose( p, time, dt );
+			play( time );
+
+		},
+		dispose() {
+
+			group.removeFromParent();
+			group.traverse( o => { o.geometry?.dispose(); o.material?.dispose?.(); } );
+			string.restore(); held.removeFromParent(); held.geometry.dispose(); material.dispose();
+
+		}
+	};
+
+}
+
+// A clip frame at a time in seconds (30 per second), in place.
+function sample( clip, time, out ) {
+
+	const f = ( ( time * 30 ) % clip.length + clip.length ) % clip.length, i = Math.floor( f ), k = f - i;
+	const A = clip[ i ], B = clip[ ( i + 1 ) % clip.length ];
+	const hx = A[ 0 ] + ( B[ 0 ] - A[ 0 ] ) * k, hz = A[ 2 ] + ( B[ 2 ] - A[ 2 ] ) * k;
+	for ( let j = 0; j < 18; j ++ ) out[ j ].set( A[ j * 3 ] + ( B[ j * 3 ] - A[ j * 3 ] ) * k - hx, A[ j * 3 + 1 ] + ( B[ j * 3 + 1 ] - A[ j * 3 + 1 ] ) * k, A[ j * 3 + 2 ] + ( B[ j * 3 + 2 ] - A[ j * 3 + 2 ] ) * k - hz );
+
+}
+
+// A body of rounded limbs.
+function figure( THREE, color, parent ) {
+
+	const group = new THREE.Group();
+	group.name = 'Visitor';
+	parent.add( group );
+	const material = new THREE.MeshStandardMaterial( { color, roughness: 0.8 } );
+	const limb = new THREE.CylinderGeometry( 1, 1, 1, 12 ), ball = new THREE.SphereGeometry( 1, 18, 12 );
+	const limbs = BONES.map( ( [ i, j, r ] ) => { const m = new THREE.Mesh( limb, material ); group.add( m ); return { i, j, r, m }; } );
+	const balls = [ [ 3, 0.105 ], [ 6, 0.045 ], [ 9, 0.045 ], [ 5, 0.045 ], [ 8, 0.045 ], [ 11, 0.06 ], [ 15, 0.06 ], [ 12, 0.05 ], [ 16, 0.05 ], [ 4, 0.075 ], [ 7, 0.075 ], [ 10, 0.09 ], [ 14, 0.09 ] ]
+		.map( ( [ j, r ] ) => { const m = new THREE.Mesh( ball, material ); m.scale.setScalar( r ); group.add( m ); return { j, m }; } );
+	const Y = new THREE.Vector3( 0, 1, 0 ), d = new THREE.Vector3();
+	return {
+		set( p ) {
+
+			for ( const { i, j, r, m } of limbs ) {
+
+				d.subVectors( p[ j ], p[ i ] );
+				const length = d.length();
+				m.position.copy( p[ i ] ).addScaledVector( d, 0.5 );
+				if ( length > 1e-6 ) m.quaternion.setFromUnitVectors( Y, d.divideScalar( length ) );
+				m.scale.set( r, length, r );
+
+			}
+			for ( const { j, m } of balls ) m.position.copy( p[ j ] );
+			balls[ 0 ].m.position.y += 0.07;
+
+		}
+	};
+
+}
+
 // One string: its endpoints, two directions across it, and a vibration
 // made of the first three modes, slowed down so the eye can follow it.
 function makeString( THREE, mesh, spec ) {
 
 	const a = new THREE.Vector3( ...spec.a ), b = new THREE.Vector3( ...spec.b );
-	const direction = b.clone().sub( a ).normalize();
-	const side = new THREE.Vector3().crossVectors( direction, Math.abs( direction.y ) > 0.9 ? new THREE.Vector3( 1, 0, 0 ) : new THREE.Vector3( 0, 1, 0 ) ).normalize();
-	const lift = new THREE.Vector3().crossVectors( side, direction ).normalize();
+	const direction = new THREE.Vector3(), side = new THREE.Vector3(), lift = new THREE.Vector3();
+	const X = new THREE.Vector3( 1, 0, 0 ), Y = new THREE.Vector3( 0, 1, 0 );
+	const orient = () => {
+
+		direction.subVectors( b, a ).normalize();
+		side.crossVectors( direction, Math.abs( direction.y ) > 0.9 ? X : Y ).normalize();
+		lift.crossVectors( side, direction ).normalize();
+
+	};
+	orient();
 	const radius = spec.radius ?? 0.03;
 	const original = { geometry: mesh.geometry, position: mesh.position.clone(), quaternion: mesh.quaternion.clone(), scale: mesh.scale.clone(), color: mesh.material.color?.clone() };
 	const color = mesh.material.color?.clone() ?? new THREE.Color( 1, 1, 1 );
@@ -365,7 +609,8 @@ function makeString( THREE, mesh, spec ) {
 		energy: 0, position: 0.5, phase: 0,
 		step( dt ) {
 
-			if ( s.energy < 0.002 && s.settled ) return;
+			if ( s.energy < 0.002 && s.settled && ! s.moved ) return;
+			s.moved = false;
 			s.phase += dt;
 			s.energy *= Math.exp( - dt / 1.4 );
 			const amplitude = 0.22 * s.energy;
@@ -391,6 +636,9 @@ function makeString( THREE, mesh, spec ) {
 			s.settled = s.energy < 0.002;
 
 		},
+		// Held strings follow the hands that hold them.
+		setEnds( from, to ) { a.copy( from ); b.copy( to ); orient(); s.pan = Math.max( - 1, Math.min( 1, ( a.x + b.x ) / 8 ) ); s.moved = true; },
+		mesh,
 		restore() {
 
 			if ( mesh.geometry !== original.geometry ) mesh.geometry.dispose();
